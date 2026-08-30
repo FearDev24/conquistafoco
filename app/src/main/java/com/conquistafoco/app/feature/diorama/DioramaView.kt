@@ -4,7 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +40,7 @@ fun DioramaView(
     LaunchedEffect(capiX, viewportWidth) {
         if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
     }
-    Box(modifier = modifier.fillMaxWidth().height(250.dp)) {
+    Box(modifier = modifier.fillMaxSize()) {
         Canvas(
             modifier = Modifier
                 .matchParentSize()

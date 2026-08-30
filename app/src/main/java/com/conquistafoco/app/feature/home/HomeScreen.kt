@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -86,17 +87,17 @@ private fun HomeScreen(
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
 ) {
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Box(modifier = Modifier.weight(if (controlsExpanded || state.mode == HomeMode.COMPLETED || state.mode == HomeMode.CANCELLED) .62f else 1f).fillMaxWidth()) {
-            DioramaPanel(state)
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        DioramaPanel(state)
+        Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
             if (state.mode == HomeMode.ACTIVE && !controlsExpanded) {
                 TextButton(
                     onClick = { controlsExpanded = true },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
                 ) { Text(formatClock(state.remainingSeconds), fontSize = 18.sp) }
             }
-        }
         if (controlsExpanded) {
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xCC10251B)).navigationBarsPadding()) {
             when (state.mode) {
                 HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
                 HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
@@ -111,14 +112,16 @@ private fun HomeScreen(
                     onContinue = onContinue,
                 )
             }
+            }
         } else if (state.mode == HomeMode.SETUP) {
-            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)) {
                 Text("Configurar foco", style = MaterialTheme.typography.titleMedium)
             }
         } else if (state.mode == HomeMode.ACTIVE) {
-            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)) {
                 Text("Mostrar controles", style = MaterialTheme.typography.labelLarge)
             }
+        }
         }
     }
     if (state.showCancelConfirmation) {
@@ -139,13 +142,13 @@ private fun DioramaPanel(state: HomeUiState) {
         "pond" -> MascotState.SWIM_LOOP
         else -> MascotState.IDLE
     }
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         DioramaView(mascotState = mascotState, focusMode = state.session?.mascotFocusMode, modifier = Modifier.fillMaxWidth())
     }
 }
 
 @Composable
-private fun ColumnScope.SetupPanel(
+private fun SetupPanel(
     state: HomeUiState,
     onSelectPreset: (Int) -> Unit,
     onCustomMinutes: (String) -> Unit,
@@ -155,7 +158,7 @@ private fun ColumnScope.SetupPanel(
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("Vamos cuidar dos próximos minutos.", style = MaterialTheme.typography.headlineSmall)
@@ -198,14 +201,14 @@ private fun ColumnScope.SetupPanel(
 }
 
 @Composable
-private fun ColumnScope.ActiveFocusPanel(
+private fun ActiveFocusPanel(
     state: HomeUiState,
     onPause: () -> Unit,
     onCancel: () -> Unit,
     onOpenBrainDump: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().weight(1f).navigationBarsPadding().padding(24.dp),
+        modifier = Modifier.fillMaxWidth().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -223,9 +226,9 @@ private fun ColumnScope.ActiveFocusPanel(
 }
 
 @Composable
-private fun ColumnScope.ResultPanel(title: String, message: String, onContinue: () -> Unit) {
+private fun ResultPanel(title: String, message: String, onContinue: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().weight(1f).padding(32.dp),
+        modifier = Modifier.fillMaxWidth().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
