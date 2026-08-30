@@ -38,6 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.conquistafoco.app.core.data.AppContainer
 import com.conquistafoco.app.feature.braindump.BrainDumpOrigin
+import com.conquistafoco.app.core.assets.MascotState
+import com.conquistafoco.app.feature.diorama.DioramaView
 
 @Composable
 fun HomeRoute(
@@ -81,7 +83,7 @@ private fun HomeScreen(
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        DioramaPlaceholder(state)
+        DioramaPanel(state)
         when (state.mode) {
             HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
             HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
@@ -109,23 +111,14 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun ColumnScope.DioramaPlaceholder(state: HomeUiState) {
-    val capiActivity = when (state.session?.mascotFocusMode) {
-        "bed" -> "Capi está descansando na cama"
-        "pond" -> "Capi está nadando no lago"
-        else -> "Capi observa o jardim"
+private fun ColumnScope.DioramaPanel(state: HomeUiState) {
+    val mascotState = when (state.session?.mascotFocusMode) {
+        "bed" -> MascotState.SLEEP_LOOP
+        "pond" -> MascotState.SWIM_LOOP
+        else -> MascotState.IDLE
     }
-    Box(
-        modifier = Modifier.fillMaxWidth().weight(1f).background(Color(0xFF9EC5A3)),
-    ) {
-        Box(Modifier.fillMaxWidth().height(88.dp).align(Alignment.BottomCenter).background(Color(0xFF6F9C68)))
-        Card(modifier = Modifier.align(Alignment.Center).padding(32.dp)) {
-            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Jardim panorâmico • placeholder", fontWeight = FontWeight.Bold)
-                Text(capiActivity, textAlign = TextAlign.Center)
-                Text("A arte e o pan horizontal entram na Fase 6.", style = MaterialTheme.typography.bodySmall)
-            }
-        }
+    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        DioramaView(mascotState = mascotState, focusMode = state.session?.mascotFocusMode, modifier = Modifier.fillMaxWidth())
     }
 }
 
