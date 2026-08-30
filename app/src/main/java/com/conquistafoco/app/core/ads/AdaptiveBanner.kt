@@ -2,6 +2,7 @@ package com.conquistafoco.app.core.ads
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +22,7 @@ fun AdaptiveBanner(controller: AdController, modifier: Modifier = Modifier) {
     val enabled by controller.adsEnabled.collectAsStateWithLifecycle()
     if (!enabled) return
     val context = LocalContext.current
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth().navigationBarsPadding()) {
         val width = maxWidth.value.toInt().coerceAtLeast(1)
         val adView = remember(width) {
             AdView(context).apply {

@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -94,6 +95,11 @@ private fun HomeScreen(
     onOpenStatistics: () -> Unit,
 ) {
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.mode) {
+        if (state.mode == HomeMode.COMPLETED || state.mode == HomeMode.CANCELLED) {
+            controlsExpanded = true
+        }
+    }
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         DioramaPanel(state)
         Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
