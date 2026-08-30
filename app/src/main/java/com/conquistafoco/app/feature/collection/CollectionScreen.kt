@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import com.conquistafoco.app.core.data.AppContainer
+import com.conquistafoco.app.core.ads.AdaptiveBanner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,7 +30,10 @@ fun CollectionRoute(container: AppContainer, onBack: () -> Unit) {
     val unlocks by container.progressionService.observeUnlocks().collectAsStateWithLifecycle(emptyList())
     val equipped by container.progressionService.observeEquipped().collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()
-    Scaffold(topBar = { TopAppBar(title = { Text("Coleção") }, navigationIcon = { TextButton(onClick = onBack) { Text("Voltar") } }) }) { padding ->
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Coleção") }, navigationIcon = { TextButton(onClick = onBack) { Text("Voltar") } }) },
+        bottomBar = { AdaptiveBanner(container.adController) },
+    ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Itens conquistados")
             if (unlocks.isEmpty()) Text("Conclua sessões de foco para cultivar seu jardim.")

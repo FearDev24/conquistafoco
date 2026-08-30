@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.conquistafoco.app.core.data.AppContainer
 import com.conquistafoco.app.core.usage.formatUsageDuration
+import com.conquistafoco.app.core.ads.AdaptiveBanner
 
 @Composable
 fun StatisticsRoute(container: AppContainer, onBack: () -> Unit) {
@@ -33,11 +34,11 @@ fun StatisticsRoute(container: AppContainer, onBack: () -> Unit) {
         container.installedAppsRepository::hasUsageAccess,
     ))
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StatisticsScreen(state, onBack)
+    StatisticsScreen(state, onBack) { AdaptiveBanner(container.adController) }
 }
 
 @Composable
-private fun StatisticsScreen(state: StatisticsUiState, onBack: () -> Unit) {
+private fun StatisticsScreen(state: StatisticsUiState, onBack: () -> Unit, banner: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -74,6 +75,7 @@ private fun StatisticsScreen(state: StatisticsUiState, onBack: () -> Unit) {
                 Text("Estrutura reservada para as análises Premium da V1.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        banner()
     }
 }
 

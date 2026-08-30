@@ -11,6 +11,8 @@ import com.conquistafoco.app.core.usage.CurrentUsageSessionRepository
 import com.conquistafoco.app.feature.focus.FocusSessionService
 import com.conquistafoco.app.feature.braindump.BrainDumpService
 import com.conquistafoco.app.feature.collection.ProgressionService
+import com.conquistafoco.app.core.ads.AdController
+import com.conquistafoco.app.core.ads.GoogleMobileAdsController
 
 class AppContainer(context: Context) {
     val preferencesRepository = PreferencesRepository(context)
@@ -18,6 +20,7 @@ class AppContainer(context: Context) {
     val usageStatsRepository = UsageStatsRepository(context)
     val currentUsageSessionRepository = CurrentUsageSessionRepository(context)
     val assetCatalog: AssetCatalog = PlaceholderAssetCatalog()
+    val adController: AdController = GoogleMobileAdsController(context, preferencesRepository.premiumLifetime)
     val database: AppDatabase by lazy {
         Room.databaseBuilder(context, AppDatabase::class.java, "conquista-foco.db").build()
     }

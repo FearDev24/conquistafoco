@@ -31,6 +31,7 @@ class PreferencesRepository(private val context: Context) {
         val monitoredApps = stringPreferencesKey("monitored_apps")
         val alertThresholds = stringPreferencesKey("alert_thresholds")
         val usageAlertRuntime = stringPreferencesKey("usage_alert_runtime")
+        val premiumLifetime = booleanPreferencesKey("premium_lifetime")
     }
 
     val onboardingComplete: Flow<Boolean> = context.dataStore.data.map { it[Keys.onboardingComplete] ?: false }
@@ -46,6 +47,11 @@ class PreferencesRepository(private val context: Context) {
             ?.sorted()
             ?.takeIf { it.isNotEmpty() }
             ?: DEFAULT_THRESHOLDS
+    }
+    val premiumLifetime: Flow<Boolean> = context.dataStore.data.map { it[Keys.premiumLifetime] ?: false }
+
+    suspend fun setPremiumLifetime(value: Boolean) {
+        context.dataStore.edit { it[Keys.premiumLifetime] = value }
     }
 
     suspend fun setOnboardingComplete(value: Boolean) {
