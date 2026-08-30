@@ -94,11 +94,13 @@ private fun HomeScreen(
             if (state.mode == HomeMode.ACTIVE && !controlsExpanded) {
                 TextButton(
                     onClick = { controlsExpanded = true },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
-                ) { Text(formatClock(state.remainingSeconds), fontSize = 18.sp) }
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .padding(bottom = 18.dp)
+                        .background(Color(0xDD23483D), RoundedCornerShape(24.dp)),
+                ) { Text(formatClock(state.remainingSeconds), fontSize = 18.sp, color = Color.White) }
             }
         if (controlsExpanded) {
-            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xCC10251B)).navigationBarsPadding()) {
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xF5F4ECDD)).navigationBarsPadding()) {
             when (state.mode) {
                 HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
                 HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
