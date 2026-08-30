@@ -9,6 +9,7 @@ import com.conquistafoco.app.core.usage.InstalledAppsRepository
 import com.conquistafoco.app.core.usage.UsageStatsRepository
 import com.conquistafoco.app.core.usage.CurrentUsageSessionRepository
 import com.conquistafoco.app.feature.focus.FocusSessionService
+import com.conquistafoco.app.feature.braindump.BrainDumpService
 
 class AppContainer(context: Context) {
     val preferencesRepository = PreferencesRepository(context)
@@ -20,4 +21,5 @@ class AppContainer(context: Context) {
         Room.databaseBuilder(context, AppDatabase::class.java, "conquista-foco.db").build()
     }
     val focusSessionService by lazy { FocusSessionService(database.focusSessionDao()) }
+    val brainDumpService by lazy { BrainDumpService(database.brainDumpDao()) }
 }

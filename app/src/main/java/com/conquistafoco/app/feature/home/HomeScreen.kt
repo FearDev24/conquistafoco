@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -34,9 +37,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.conquistafoco.app.core.data.AppContainer
+import com.conquistafoco.app.feature.braindump.BrainDumpOrigin
 
 @Composable
-fun HomeRoute(container: AppContainer, onOpenMonitoredApps: () -> Unit) {
+fun HomeRoute(
+    container: AppContainer,
+    onOpenMonitoredApps: () -> Unit,
+    onOpenBrainDump: (BrainDumpOrigin) -> Unit,
+) {
     val viewModel: HomeViewModel = viewModel(
         factory = HomeViewModel.factory(container.focusSessionService, container.database.focusSessionDao()),
     )
@@ -53,6 +61,7 @@ fun HomeRoute(container: AppContainer, onOpenMonitoredApps: () -> Unit) {
         onConfirmCancel = viewModel::confirmCancel,
         onContinue = viewModel::continueAfterResult,
         onOpenMonitoredApps = onOpenMonitoredApps,
+        onOpenBrainDump = onOpenBrainDump,
     )
 }
 
@@ -69,12 +78,13 @@ private fun HomeScreen(
     onConfirmCancel: () -> Unit,
     onContinue: () -> Unit,
     onOpenMonitoredApps: () -> Unit,
+    onOpenBrainDump: (BrainDumpOrigin) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         DioramaPlaceholder(state)
         when (state.mode) {
-            HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps)
-            HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel)
+            HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
+            HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
             HomeMode.COMPLETED -> ResultPanel(
                 title = "Sessão concluída",
                 message = formatCompletedMinutes(state.session?.plannedDurationSeconds?.div(60) ?: 0),
@@ -127,9 +137,10 @@ private fun ColumnScope.SetupPanel(
     onTaskLabel: (String) -> Unit,
     onStart: () -> Unit,
     onOpenMonitoredApps: () -> Unit,
+    onOpenBrainDump: (BrainDumpOrigin) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().weight(1f).padding(20.dp),
+        modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("Vamos cuidar dos próximos minutos.", style = MaterialTheme.typography.headlineSmall)
@@ -165,13 +176,21 @@ private fun ColumnScope.SetupPanel(
             Text("Foco hoje: ${state.focusTodaySeconds / 60} min")
             TextButton(onClick = onOpenMonitoredApps) { Text("Apps monitorados") }
         }
+        TextButton(onClick = { onOpenBrainDump(BrainDumpOrigin.HOME) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Tirar da cabeça")
+        }
     }
 }
 
 @Composable
-private fun ColumnScope.ActiveFocusPanel(state: HomeUiState, onPause: () -> Unit, onCancel: () -> Unit) {
+private fun ColumnScope.ActiveFocusPanel(
+    state: HomeUiState,
+    onPause: () -> Unit,
+    onCancel: () -> Unit,
+    onOpenBrainDump: () -> Unit,
+) {
     Column(
-        modifier = Modifier.fillMaxWidth().weight(1f).padding(24.dp),
+        modifier = Modifier.fillMaxWidth().weight(1f).navigationBarsPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -183,6 +202,7 @@ private fun ColumnScope.ActiveFocusPanel(state: HomeUiState, onPause: () -> Unit
             Button(onClick = onPause) { Text(if (state.paused) "Retomar" else "Pausar") }
             OutlinedButton(onClick = onCancel) { Text("Encerrar") }
         }
+        TextButton(onClick = onOpenBrainDump) { Text("Tirar da cabeça") }
         Text("Sem anúncios durante o foco.", modifier = Modifier.padding(top = 18.dp), style = MaterialTheme.typography.bodySmall)
     }
 }
