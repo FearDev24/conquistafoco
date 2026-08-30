@@ -1,0 +1,206 @@
+package com.conquistafoco.app.feature.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.conquistafoco.app.core.data.AppContainer
+
+@Composable
+fun HomeRoute(container: AppContainer, onOpenMonitoredApps: () -> Unit) {
+    val viewModel: HomeViewModel = viewModel(
+        factory = HomeViewModel.factory(container.focusSessionService, container.database.focusSessionDao()),
+    )
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    HomeScreen(
+        state = state,
+        onSelectPreset = viewModel::selectPreset,
+        onCustomMinutes = viewModel::setCustomMinutes,
+        onTaskLabel = viewModel::setTaskLabel,
+        onStart = viewModel::startSession,
+        onPause = viewModel::togglePause,
+        onRequestCancel = viewModel::requestCancel,
+        onDismissCancel = viewModel::dismissCancel,
+        onConfirmCancel = viewModel::confirmCancel,
+        onContinue = viewModel::continueAfterResult,
+        onOpenMonitoredApps = onOpenMonitoredApps,
+    )
+}
+
+@Composable
+private fun HomeScreen(
+    state: HomeUiState,
+    onSelectPreset: (Int) -> Unit,
+    onCustomMinutes: (String) -> Unit,
+    onTaskLabel: (String) -> Unit,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onRequestCancel: () -> Unit,
+    onDismissCancel: () -> Unit,
+    onConfirmCancel: () -> Unit,
+    onContinue: () -> Unit,
+    onOpenMonitoredApps: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        DioramaPlaceholder(state)
+        when (state.mode) {
+            HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps)
+            HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel)
+            HomeMode.COMPLETED -> ResultPanel(
+                title = "Sessão concluída",
+                message = formatCompletedMinutes(state.session?.plannedDurationSeconds?.div(60) ?: 0),
+                onContinue = onContinue,
+            )
+            HomeMode.CANCELLED -> ResultPanel(
+                title = "Tudo bem por aqui",
+                message = "A sessão foi encerrada sem recompensa. Quando quiser, começamos de novo.",
+                onContinue = onContinue,
+            )
+        }
+    }
+    if (state.showCancelConfirmation) {
+        AlertDialog(
+            onDismissRequest = onDismissCancel,
+            title = { Text("Encerrar esta sessão?") },
+            text = { Text("O tempo desta sessão não será somado ao progresso cosmético.") },
+            confirmButton = { TextButton(onClick = onConfirmCancel) { Text("Encerrar") } },
+            dismissButton = { TextButton(onClick = onDismissCancel) { Text("Continuar focando") } },
+        )
+    }
+}
+
+@Composable
+private fun ColumnScope.DioramaPlaceholder(state: HomeUiState) {
+    val capiActivity = when (state.session?.mascotFocusMode) {
+        "bed" -> "Capi está descansando na cama"
+        "pond" -> "Capi está nadando no lago"
+        else -> "Capi observa o jardim"
+    }
+    Box(
+        modifier = Modifier.fillMaxWidth().weight(1f).background(Color(0xFF9EC5A3)),
+    ) {
+        Box(Modifier.fillMaxWidth().height(88.dp).align(Alignment.BottomCenter).background(Color(0xFF6F9C68)))
+        Card(modifier = Modifier.align(Alignment.Center).padding(32.dp)) {
+            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Jardim panorâmico • placeholder", fontWeight = FontWeight.Bold)
+                Text(capiActivity, textAlign = TextAlign.Center)
+                Text("A arte e o pan horizontal entram na Fase 6.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.SetupPanel(
+    state: HomeUiState,
+    onSelectPreset: (Int) -> Unit,
+    onCustomMinutes: (String) -> Unit,
+    onTaskLabel: (String) -> Unit,
+    onStart: () -> Unit,
+    onOpenMonitoredApps: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().weight(1f).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Vamos cuidar dos próximos minutos.", style = MaterialTheme.typography.headlineSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(15, 25, 45, 60).forEach { minutes ->
+                FilterChip(
+                    selected = !state.useCustomDuration && state.selectedMinutes == minutes,
+                    onClick = { onSelectPreset(minutes) },
+                    label = { Text("$minutes") },
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(
+                value = state.customMinutes,
+                onValueChange = onCustomMinutes,
+                label = { Text("Personalizado (min)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = state.taskLabel,
+                onValueChange = onTaskLabel,
+                label = { Text("Tarefa opcional") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Começar foco") }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Foco hoje: ${state.focusTodaySeconds / 60} min")
+            TextButton(onClick = onOpenMonitoredApps) { Text("Apps monitorados") }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ActiveFocusPanel(state: HomeUiState, onPause: () -> Unit, onCancel: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().weight(1f).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(if (state.paused) "Pausa tranquila" else "Tempo de foco", style = MaterialTheme.typography.titleLarge)
+        Text(formatClock(state.remainingSeconds), fontSize = 56.sp, fontWeight = FontWeight.Bold)
+        state.session?.label?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = onPause) { Text(if (state.paused) "Retomar" else "Pausar") }
+            OutlinedButton(onClick = onCancel) { Text("Encerrar") }
+        }
+        Text("Sem anúncios durante o foco.", modifier = Modifier.padding(top = 18.dp), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun ColumnScope.ResultPanel(title: String, message: String, onContinue: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().weight(1f).padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        Text(message, modifier = Modifier.padding(vertical = 16.dp), textAlign = TextAlign.Center)
+        Button(onClick = onContinue) { Text("Continuar") }
+    }
+}
+
+internal fun formatClock(seconds: Long): String = "%02d:%02d".format(seconds / 60, seconds % 60)
+
+internal fun formatCompletedMinutes(minutes: Long): String =
+    if (minutes == 1L) "1 minuto conquistado." else "$minutes minutos conquistados."

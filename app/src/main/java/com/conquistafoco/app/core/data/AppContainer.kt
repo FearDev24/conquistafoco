@@ -1,0 +1,23 @@
+package com.conquistafoco.app.core.data
+
+import android.content.Context
+import androidx.room.Room
+import com.conquistafoco.app.core.assets.AssetCatalog
+import com.conquistafoco.app.core.assets.PlaceholderAssetCatalog
+import com.conquistafoco.app.core.database.AppDatabase
+import com.conquistafoco.app.core.usage.InstalledAppsRepository
+import com.conquistafoco.app.core.usage.UsageStatsRepository
+import com.conquistafoco.app.core.usage.CurrentUsageSessionRepository
+import com.conquistafoco.app.feature.focus.FocusSessionService
+
+class AppContainer(context: Context) {
+    val preferencesRepository = PreferencesRepository(context)
+    val installedAppsRepository = InstalledAppsRepository(context)
+    val usageStatsRepository = UsageStatsRepository(context)
+    val currentUsageSessionRepository = CurrentUsageSessionRepository(context)
+    val assetCatalog: AssetCatalog = PlaceholderAssetCatalog()
+    val database: AppDatabase by lazy {
+        Room.databaseBuilder(context, AppDatabase::class.java, "conquista-foco.db").build()
+    }
+    val focusSessionService by lazy { FocusSessionService(database.focusSessionDao()) }
+}
