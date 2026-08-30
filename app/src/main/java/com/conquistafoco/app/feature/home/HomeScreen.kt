@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.conquistafoco.app.core.data.AppContainer
@@ -114,12 +115,24 @@ private fun HomeScreen(
             }
             }
         } else if (state.mode == HomeMode.SETUP) {
-            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)) {
-                Text("Configurar foco", style = MaterialTheme.typography.titleMedium)
+            TextButton(
+                onClick = { controlsExpanded = true },
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 18.dp)
+                    .background(Color(0xDD23483D), RoundedCornerShape(28.dp)),
+            ) {
+                Text("Configurar foco", style = MaterialTheme.typography.titleMedium, color = Color.White)
             }
         } else if (state.mode == HomeMode.ACTIVE) {
-            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)) {
-                Text("Mostrar controles", style = MaterialTheme.typography.labelLarge)
+            TextButton(
+                onClick = { controlsExpanded = true },
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 18.dp)
+                    .background(Color(0xDD23483D), RoundedCornerShape(28.dp)),
+            ) {
+                Text("Mostrar controles", style = MaterialTheme.typography.labelLarge, color = Color.White)
             }
         }
         }
