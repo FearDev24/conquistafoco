@@ -7,6 +7,7 @@ import com.conquistafoco.app.core.database.FocusSessionDao
 import com.conquistafoco.app.core.database.FocusSessionEntity
 import com.conquistafoco.app.feature.focus.FocusSessionService
 import com.conquistafoco.app.feature.focus.FocusStatus
+import com.conquistafoco.app.feature.collection.ProgressionService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,7 @@ data class HomeUiState(
 class HomeViewModel(
     private val service: FocusSessionService,
     dao: FocusSessionDao,
+    private val progressionService: ProgressionService? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -149,6 +151,7 @@ class HomeViewModel(
                 val elapsed = current.elapsedSeconds + 1
                 if (elapsed >= session.plannedDurationSeconds) {
                     val completed = service.setProgress(session, session.plannedDurationSeconds, FocusStatus.COMPLETED)
+                    progressionService?.processCompletedFocus()
                     _state.update {
                         it.copy(mode = HomeMode.COMPLETED, session = completed, elapsedSeconds = completed.plannedDurationSeconds)
                     }
@@ -164,10 +167,9 @@ class HomeViewModel(
     }
 
     companion object {
-        fun factory(service: FocusSessionService, dao: FocusSessionDao) = object : ViewModelProvider.Factory {
+        fun factory(service: FocusSessionService, dao: FocusSessionDao, progressionService: ProgressionService? = null) = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = HomeViewModel(service, dao) as T
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = HomeViewModel(service, dao, progressionService) as T
         }
     }
 }
-

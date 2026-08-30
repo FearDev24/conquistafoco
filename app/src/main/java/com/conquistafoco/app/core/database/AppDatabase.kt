@@ -17,4 +17,5 @@ import androidx.room.RoomDatabase
 abstract class AppDatabase : RoomDatabase() {
     abstract fun focusSessionDao(): FocusSessionDao
     abstract fun brainDumpDao(): BrainDumpDao
+    abstract fun progressionDao(): ProgressionDao
 }
