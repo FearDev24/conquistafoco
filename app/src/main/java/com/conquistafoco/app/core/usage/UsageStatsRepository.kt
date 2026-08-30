@@ -21,7 +21,12 @@ class UsageStatsRepository(
     fun todayByPackage(): Map<String, AppUsageToday> {
         val end = nowMillis()
         val start = Instant.ofEpochMilli(end).atZone(zoneId).toLocalDate().atStartOfDay(zoneId).toInstant().toEpochMilli()
-        return manager.queryAndAggregateUsageStats(start, end).mapValues { (packageName, usage) ->
+        return betweenByPackage(start, end)
+    }
+
+    fun betweenByPackage(startMillis: Long, endMillis: Long): Map<String, AppUsageToday> {
+        if (endMillis <= startMillis) return emptyMap()
+        return manager.queryAndAggregateUsageStats(startMillis, endMillis).mapValues { (packageName, usage) ->
             AppUsageToday(
                 packageName = packageName,
                 foregroundDurationMillis = usage.totalTimeInForeground.coerceAtLeast(0L),
@@ -29,6 +34,9 @@ class UsageStatsRepository(
             )
         }
     }
+
+    fun startOfTodayMillis(): Long = Instant.ofEpochMilli(nowMillis())
+        .atZone(zoneId).toLocalDate().atStartOfDay(zoneId).toInstant().toEpochMilli()
 }
 
 enum class DailyLimitState { NO_LIMIT, BELOW, NEAR, REACHED, ABOVE }
