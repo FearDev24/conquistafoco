@@ -73,7 +73,7 @@ fun DioramaView(
         }
         Button(
             onClick = { cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth) },
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+            modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 24.dp, vertical = 12.dp),
         ) { Text("Encontrar Capi", style = MaterialTheme.typography.labelSmall) }
     }
 }

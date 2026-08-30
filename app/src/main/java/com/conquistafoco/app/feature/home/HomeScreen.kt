@@ -97,7 +97,7 @@ private fun HomeScreen(
                 ) { Text(formatClock(state.remainingSeconds), fontSize = 18.sp) }
             }
         if (controlsExpanded) {
-            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xCC10251B)).navigationBarsPadding()) {
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xCC10251B)).navigationBarsPadding()) {
             when (state.mode) {
                 HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
                 HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
@@ -190,10 +190,10 @@ private fun SetupPanel(
         }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Começar foco") }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Text("Foco hoje: ${state.focusTodaySeconds / 60} min")
-            TextButton(onClick = onOpenMonitoredApps) { Text("Apps monitorados") }
         }
+        TextButton(onClick = onOpenMonitoredApps, modifier = Modifier.fillMaxWidth()) { Text("Apps monitorados") }
         TextButton(onClick = { onOpenBrainDump(BrainDumpOrigin.HOME) }, modifier = Modifier.fillMaxWidth()) {
             Text("Tirar da cabeça")
         }
