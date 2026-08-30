@@ -26,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -82,21 +85,40 @@ private fun HomeScreen(
     onOpenMonitoredApps: () -> Unit,
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
 ) {
+    var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        DioramaPanel(state)
-        when (state.mode) {
-            HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
-            HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
-            HomeMode.COMPLETED -> ResultPanel(
-                title = "Sessão concluída",
-                message = formatCompletedMinutes(state.session?.plannedDurationSeconds?.div(60) ?: 0),
-                onContinue = onContinue,
-            )
-            HomeMode.CANCELLED -> ResultPanel(
-                title = "Tudo bem por aqui",
-                message = "A sessão foi encerrada sem recompensa. Quando quiser, começamos de novo.",
-                onContinue = onContinue,
-            )
+        Box(modifier = Modifier.weight(if (controlsExpanded || state.mode == HomeMode.COMPLETED || state.mode == HomeMode.CANCELLED) .62f else 1f).fillMaxWidth()) {
+            DioramaPanel(state)
+            if (state.mode == HomeMode.ACTIVE && !controlsExpanded) {
+                TextButton(
+                    onClick = { controlsExpanded = true },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
+                ) { Text(formatClock(state.remainingSeconds), fontSize = 18.sp) }
+            }
+        }
+        if (controlsExpanded) {
+            when (state.mode) {
+                HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump)
+                HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
+                HomeMode.COMPLETED -> ResultPanel(
+                    title = "Sessão concluída",
+                    message = formatCompletedMinutes(state.session?.plannedDurationSeconds?.div(60) ?: 0),
+                    onContinue = onContinue,
+                )
+                HomeMode.CANCELLED -> ResultPanel(
+                    title = "Tudo bem por aqui",
+                    message = "A sessão foi encerrada sem recompensa. Quando quiser, começamos de novo.",
+                    onContinue = onContinue,
+                )
+            }
+        } else if (state.mode == HomeMode.SETUP) {
+            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+                Text("Configurar foco", style = MaterialTheme.typography.titleMedium)
+            }
+        } else if (state.mode == HomeMode.ACTIVE) {
+            TextButton(onClick = { controlsExpanded = true }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+                Text("Mostrar controles", style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
     if (state.showCancelConfirmation) {
@@ -111,13 +133,13 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun ColumnScope.DioramaPanel(state: HomeUiState) {
+private fun DioramaPanel(state: HomeUiState) {
     val mascotState = when (state.session?.mascotFocusMode) {
         "bed" -> MascotState.SLEEP_LOOP
         "pond" -> MascotState.SWIM_LOOP
         else -> MascotState.IDLE
     }
-    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         DioramaView(mascotState = mascotState, focusMode = state.session?.mascotFocusMode, modifier = Modifier.fillMaxWidth())
     }
 }
