@@ -19,6 +19,8 @@ data class StatisticsUiState(
     val recoveredTime: RecoveredTimeEstimate? = null,
     val hasUsageAccess: Boolean = true,
     val loading: Boolean = true,
+    val premium: Boolean = false,
+    val previousDailyUsageMillis: List<Long> = emptyList(),
 )
 
 class StatisticsViewModel(
@@ -34,6 +36,11 @@ class StatisticsViewModel(
 
     fun refresh() {
         viewModelScope.launch {
+            launch {
+                preferences.premiumLifetime.collect { premium ->
+                    _state.update { it.copy(premium = premium) }
+                }
+            }
             val dayStart = usage.startOfTodayMillis()
             launch {
                 focusDao.completedSecondsSince(dayStart).collect { seconds ->
@@ -58,6 +65,7 @@ class StatisticsViewModel(
                         recoveredTime = RecoveredTimeCalculator.estimate(today, dailyHistory),
                         hasUsageAccess = true,
                         loading = false,
+                        previousDailyUsageMillis = dailyHistory,
                     )
                 }
             } catch (_: SecurityException) {

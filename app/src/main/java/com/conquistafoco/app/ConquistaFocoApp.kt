@@ -14,6 +14,7 @@ import com.conquistafoco.app.feature.braindump.BrainDumpOrigin
 import com.conquistafoco.app.feature.braindump.BrainDumpRoute
 import com.conquistafoco.app.feature.collection.CollectionRoute
 import com.conquistafoco.app.feature.statistics.StatisticsRoute
+import com.conquistafoco.app.feature.premium.PremiumRoute
 
 @Composable
 fun ConquistaFocoApp(container: AppContainer) {
@@ -43,6 +44,7 @@ fun ConquistaFocoApp(container: AppContainer) {
                 onOpenBrainDump = { origin -> navController.navigate("brain-dump/${origin.storedValue}") },
                 onOpenCollection = { navController.navigate("collection") },
                 onOpenStatistics = { navController.navigate("statistics") },
+                onOpenPremium = { navController.navigate("premium") },
             )
         }
         composable("apps") { MonitoredAppsRoute(container = container, onBack = navController::popBackStack) }
@@ -55,5 +57,6 @@ fun ConquistaFocoApp(container: AppContainer) {
         }
         composable("collection") { CollectionRoute(container, navController::popBackStack) }
         composable("statistics") { StatisticsRoute(container, navController::popBackStack) }
+        composable("premium") { PremiumRoute(container, navController::popBackStack) }
     }
 }

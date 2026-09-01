@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.conquistafoco.app.core.design.ConquistaFocoTheme
@@ -49,6 +50,10 @@ class ConquistaFocoFlowTest {
         compose.onNodeWithText("Histórico ampliado").assertIsDisplayed()
 
         compose.onNodeWithContentDescription("Voltar").performClick()
+        compose.onNodeWithText("Premium").performScrollTo().performClick()
+        compose.onNodeWithText("Conquista Foco Premium").assertIsDisplayed()
+        compose.onNodeWithText("Uma compra. Seu para sempre.").assertIsDisplayed()
+        compose.onNodeWithText("Voltar").performClick()
         compose.onNodeWithText("Personalizado (min)").performTextInput("1")
         compose.onNodeWithText("Começar foco").performClick()
         compose.onNodeWithText("Tempo de foco").assertIsDisplayed()

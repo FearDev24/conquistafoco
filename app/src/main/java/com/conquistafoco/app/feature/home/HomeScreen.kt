@@ -54,6 +54,7 @@ fun HomeRoute(
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
     onOpenCollection: () -> Unit,
     onOpenStatistics: () -> Unit,
+    onOpenPremium: () -> Unit,
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = HomeViewModel.factory(container.focusSessionService, container.database.focusSessionDao(), container.progressionService),
@@ -74,6 +75,7 @@ fun HomeRoute(
         onOpenBrainDump = onOpenBrainDump,
         onOpenCollection = onOpenCollection,
         onOpenStatistics = onOpenStatistics,
+        onOpenPremium = onOpenPremium,
     )
 }
 
@@ -93,6 +95,7 @@ private fun HomeScreen(
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
     onOpenCollection: () -> Unit,
     onOpenStatistics: () -> Unit,
+    onOpenPremium: () -> Unit,
 ) {
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.mode) {
@@ -114,7 +117,7 @@ private fun HomeScreen(
         if (controlsExpanded) {
             Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xF5F4ECDD)).navigationBarsPadding()) {
             when (state.mode) {
-                HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump, onOpenCollection, onOpenStatistics)
+                HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump, onOpenCollection, onOpenStatistics, onOpenPremium)
                 HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
                 HomeMode.COMPLETED -> ResultPanel(
                     title = "Sessão concluída",
@@ -185,6 +188,7 @@ private fun SetupPanel(
     onOpenBrainDump: (BrainDumpOrigin) -> Unit,
     onOpenCollection: () -> Unit,
     onOpenStatistics: () -> Unit,
+    onOpenPremium: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -225,6 +229,7 @@ private fun SetupPanel(
         TextButton(onClick = onOpenMonitoredApps, modifier = Modifier.fillMaxWidth()) { Text("Apps monitorados") }
         TextButton(onClick = onOpenStatistics, modifier = Modifier.fillMaxWidth()) { Text("Progresso") }
         TextButton(onClick = onOpenCollection, modifier = Modifier.fillMaxWidth()) { Text("Coleção") }
+        TextButton(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) { Text("Premium") }
         TextButton(onClick = { onOpenBrainDump(BrainDumpOrigin.HOME) }, modifier = Modifier.fillMaxWidth()) {
             Text("Tirar da cabeça")
         }

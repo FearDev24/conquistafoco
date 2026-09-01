@@ -72,7 +72,13 @@ private fun StatisticsScreen(state: StatisticsUiState, onBack: () -> Unit, banne
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Histórico ampliado", style = MaterialTheme.typography.titleMedium)
-                Text("Estrutura reservada para as análises Premium da V1.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (state.premium) {
+                    state.previousDailyUsageMillis.forEachIndexed { index, millis ->
+                        Text("Há ${index + 1} dia${if (index == 0) "" else "s"}: ${formatMinutes(millis)}")
+                    }
+                } else {
+                    Text("Disponível no Premium.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         banner()
