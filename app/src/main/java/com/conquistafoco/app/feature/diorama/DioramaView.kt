@@ -2,6 +2,7 @@ package com.conquistafoco.app.feature.diorama
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +36,16 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 @Composable
 fun DioramaView(
@@ -45,11 +58,38 @@ fun DioramaView(
     var viewportWidth by remember { mutableFloatStateOf(1f) }
     val scene = InitialDioramaScene
     val backdrop = ImageBitmap.imageResource(R.drawable.diorama_base_v1)
-    val mascotImage = assetCatalog.mascot(mascotState).drawableResId?.let { ImageBitmap.imageResource(it) }
+    var reaction by remember { androidx.compose.runtime.mutableStateOf<MascotState?>(null) }
+    val timeline = remember(mascotState, focusMode, reaction) {
+        CapiAnimation.timeline(reaction ?: mascotState, if (reaction == null) focusMode else null)
+    }
+    val frame by produceState(initialValue = timeline.first(), timeline) {
+        var index = 0
+        while (isActive) {
+            value = timeline[index]
+            delay(timeline[index].durationMillis)
+            index = (index + 1) % timeline.size
+        }
+    }
+    val mascotImage = assetCatalog.mascot(frame.state).drawableResId?.let { ImageBitmap.imageResource(it) }
     val bedImage = assetCatalog.interactiveProp(InteractivePropType.BED, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
     val pondImage = assetCatalog.interactiveProp(InteractivePropType.POND, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = viewportWidth * scene.worldWidthInViewports
     val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .25f
+    val animatedXOffset by animateFloatAsState(frame.xOffset, tween(700, easing = FastOutSlowInEasing), label = "capi walk")
+    val infiniteTransition = rememberInfiniteTransition(label = "capi life")
+    val breathe by infiniteTransition.animateFloat(
+        initialValue = .985f,
+        targetValue = 1.015f,
+        animationSpec = infiniteRepeatable(tween(1_100), RepeatMode.Reverse),
+        label = "capi breathe",
+    )
+    val bob by infiniteTransition.animateFloat(
+        initialValue = -2f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(650), RepeatMode.Reverse),
+        label = "capi bob",
+    )
+    val scope = rememberCoroutineScope()
     LaunchedEffect(capiX, viewportWidth) {
         if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
     }
@@ -62,6 +102,18 @@ fun DioramaView(
                     detectDragGestures { change, dragAmount ->
                         change.consume()
                         cameraX = DioramaCamera.clampX(cameraX - dragAmount.x, worldWidth, viewportWidth)
+                    }
+                }
+                .pointerInput(focusMode) {
+                    detectTapGestures { tap ->
+                        val capiScreenX = (capiX + animatedXOffset) * worldWidth - cameraX
+                        if (focusMode == null && kotlin.math.abs(tap.x - capiScreenX) < size.width * .16f) {
+                            scope.launch {
+                                reaction = MascotState.HAPPY
+                                delay(1_200)
+                                reaction = null
+                            }
+                        }
                     }
                 },
         ) {
@@ -83,10 +135,16 @@ fun DioramaView(
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), (size.height * .67f - height / 2).roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             mascotImage?.let { image ->
-                val width = size.width * .20f
+                val width = size.width * .20f * breathe
                 val height = width * image.height / image.width
                 val centerY = if (focusMode == "pond") size.height * .61f else size.height * .54f
-                drawImage(image, dstOffset = IntOffset((capiX * world - cameraX - width / 2).roundToInt(), (centerY - height / 2).roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+                val centerX = (capiX + animatedXOffset) * world - cameraX
+                drawOval(
+                    color = Color.Black.copy(alpha = .16f),
+                    topLeft = Offset(centerX - width * .34f, centerY + height * .34f),
+                    size = androidx.compose.ui.geometry.Size(width * .68f, height * .12f),
+                )
+                drawImage(image, dstOffset = IntOffset((centerX - width / 2).roundToInt(), (centerY - height / 2 + bob).roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
         }
         Button(
