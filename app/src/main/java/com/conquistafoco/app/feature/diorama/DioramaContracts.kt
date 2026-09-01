@@ -26,6 +26,17 @@ object DioramaCamera {
         clampX(targetX - viewportWidth / 2f, worldWidth, viewportWidth)
 }
 
+object DioramaLayout {
+    const val MASCOT_REFERENCE_HEIGHT_PX = 251f
+
+    fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
+        maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())
+
+    fun spriteScale(viewportHeight: Float): Float = viewportHeight * .13f / MASCOT_REFERENCE_HEIGHT_PX
+
+    fun topFromBaseline(baselineY: Float, renderedHeight: Float): Float = baselineY - renderedHeight
+}
+
 val InitialDioramaScene = DioramaSceneDefinition(
     slots = listOf(
         DioramaSlot("SHELF_LEFT_1", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.12f, .28f), 5),
@@ -43,4 +54,3 @@ val InitialDioramaScene = DioramaSceneDefinition(
     bedAnchor = WorldPoint(.23f, .68f),
     pondApproach = WorldPoint(.78f, .67f),
 )
-

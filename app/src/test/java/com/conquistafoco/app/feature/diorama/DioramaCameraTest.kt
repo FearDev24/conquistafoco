@@ -14,9 +14,22 @@ class DioramaCameraTest {
         assertEquals(70f, DioramaCamera.centeredOn(120f, 200f, 100f))
     }
 
+    @Test fun `backdrop keeps its native aspect ratio`() {
+        assertEquals(2332.5f, DioramaLayout.worldWidth(400f, 1000f, 1915, 821), .1f)
+    }
+
+    @Test fun `all mascot poses share one pixel scale`() {
+        val scale = DioramaLayout.spriteScale(1000f)
+        assertEquals(130f, 251f * scale, .01f)
+        assertEquals(125.8f, 243f * scale, .1f)
+    }
+
+    @Test fun `props align by their bottom edge`() {
+        assertEquals(700f, DioramaLayout.topFromBaseline(830f, 130f), .01f)
+    }
+
     @Test fun initialSceneHasFrozenSlotRange() {
         assertTrue(InitialDioramaScene.slots.size in 10..15)
         assertEquals(2f, InitialDioramaScene.worldWidthInViewports)
     }
 }
-
