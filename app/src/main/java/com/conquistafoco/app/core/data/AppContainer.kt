@@ -14,6 +14,8 @@ import com.conquistafoco.app.feature.collection.ProgressionService
 import com.conquistafoco.app.core.ads.AdController
 import com.conquistafoco.app.core.ads.GoogleMobileAdsController
 import com.conquistafoco.app.core.billing.BillingManager
+import com.conquistafoco.app.BuildConfig
+import com.conquistafoco.app.core.ads.ConsentManager
 
 class AppContainer(context: Context) {
     val preferencesRepository = PreferencesRepository(context)
@@ -21,7 +23,13 @@ class AppContainer(context: Context) {
     val usageStatsRepository = UsageStatsRepository(context)
     val currentUsageSessionRepository = CurrentUsageSessionRepository(context)
     val assetCatalog: AssetCatalog = ProductionAssetCatalog
-    val adController: AdController = GoogleMobileAdsController(context, preferencesRepository.premiumLifetime)
+    val consentManager = ConsentManager(context)
+    val adController: AdController = GoogleMobileAdsController(
+        context,
+        preferencesRepository.premiumLifetime,
+        consentManager.canRequestAds,
+        BuildConfig.ADS_CONFIGURED,
+    )
     val billingManager by lazy { BillingManager(context, preferencesRepository) }
     val database: AppDatabase by lazy {
         Room.databaseBuilder(context, AppDatabase::class.java, "conquista-foco.db").build()

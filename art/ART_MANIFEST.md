@@ -28,3 +28,8 @@ Assets gerados com o modo integrado da skill `imagegen`, usando as referências
    estátua e revestimento botânico.
 
 Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
+# Ícone adaptativo
+
+- `generated/adaptive_icon_foreground_v1.png` → `app/src/main/res/drawable-nodpi/ic_launcher_foreground.png`
+- Modo: ImageGen integrado, edição de `references/icon_concept.png`.
+- Prompt: “Edit the referenced Conquista Foco app icon into an Android adaptive icon FOREGROUND asset. Preserve the same friendly pixel-art capybara holding a tiny potted sprout, with the same warm brown and natural green palette. Remove the rounded-square cream background, outer green border, clock circle, clock ticks, clock hand, ground plants, shadows, and all background elements. Output only the centered capybara holding the pot and sprout on a fully transparent canvas. Keep all important artwork inside the central 66% safe zone with generous transparent padding on every side so it survives circle, rounded-square, squircle, and teardrop launcher masks. Square 1024x1024 PNG, crisp polished pixel-art edges, no text, no logo letters, no border, no drop shadow, transparent background.”

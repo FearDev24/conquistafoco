@@ -18,9 +18,27 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val googleTestAppId = "ca-app-pub-3940256099942544~3347511713"
+    val googleTestBannerId = "ca-app-pub-3940256099942544/9214589741"
+    val releaseAdMobAppId = providers.gradleProperty("ADMOB_APP_ID").orNull
+    val releaseAdMobBannerId = providers.gradleProperty("ADMOB_BANNER_ID").orNull
+
     buildTypes {
+        debug {
+            manifestPlaceholders["adMobAppId"] = googleTestAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$googleTestBannerId\"")
+            buildConfigField("boolean", "ADS_CONFIGURED", "true")
+        }
         release {
             isMinifyEnabled = false
+            // A release sem credenciais reais continua compilável, porém não solicita anúncios.
+            manifestPlaceholders["adMobAppId"] = releaseAdMobAppId ?: googleTestAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${releaseAdMobBannerId.orEmpty()}\"")
+            buildConfigField(
+                "boolean",
+                "ADS_CONFIGURED",
+                (releaseAdMobAppId != null && releaseAdMobBannerId != null).toString(),
+            )
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -53,6 +71,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
     implementation("com.google.android.gms:play-services-ads:25.4.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("com.android.billingclient:billing-ktx:9.1.0")
     ksp("androidx.room:room-compiler:2.8.4")
 

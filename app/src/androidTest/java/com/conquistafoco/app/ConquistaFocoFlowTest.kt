@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.hasText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.conquistafoco.app.core.design.ConquistaFocoTheme
@@ -66,6 +67,9 @@ class ConquistaFocoFlowTest {
 
         compose.onNodeWithText("Encerrar").performClick()
         compose.onAllNodesWithText("Encerrar").onLast().performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodes(hasText("Tudo bem por aqui")).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Tudo bem por aqui").assertIsDisplayed()
     }
 }

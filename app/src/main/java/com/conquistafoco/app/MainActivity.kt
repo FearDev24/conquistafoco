@@ -8,11 +8,12 @@ import com.conquistafoco.app.core.design.ConquistaFocoTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val container = (application as ConquistaFocoApplication).container
+        container.consentManager.gatherConsent(this)
         setContent {
             ConquistaFocoTheme {
-                ConquistaFocoApp((application as ConquistaFocoApplication).container)
+                ConquistaFocoApp(container)
             }
         }
     }
 }
-

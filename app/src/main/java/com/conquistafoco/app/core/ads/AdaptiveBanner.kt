@@ -14,8 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-
-private const val GOOGLE_TEST_ADAPTIVE_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
+import com.conquistafoco.app.BuildConfig
 
 @Composable
 fun AdaptiveBanner(controller: AdController, modifier: Modifier = Modifier) {
@@ -26,7 +25,7 @@ fun AdaptiveBanner(controller: AdController, modifier: Modifier = Modifier) {
         val width = maxWidth.value.toInt().coerceAtLeast(1)
         val adView = remember(width) {
             AdView(context).apply {
-                adUnitId = GOOGLE_TEST_ADAPTIVE_BANNER_ID
+                adUnitId = BuildConfig.ADMOB_BANNER_ID
                 setAdSize(AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, width))
                 loadAd(AdRequest.Builder().build())
             }
