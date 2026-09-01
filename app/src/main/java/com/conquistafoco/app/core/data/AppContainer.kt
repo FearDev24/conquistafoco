@@ -3,7 +3,7 @@ package com.conquistafoco.app.core.data
 import android.content.Context
 import androidx.room.Room
 import com.conquistafoco.app.core.assets.AssetCatalog
-import com.conquistafoco.app.core.assets.PlaceholderAssetCatalog
+import com.conquistafoco.app.core.assets.ProductionAssetCatalog
 import com.conquistafoco.app.core.database.AppDatabase
 import com.conquistafoco.app.core.usage.InstalledAppsRepository
 import com.conquistafoco.app.core.usage.UsageStatsRepository
@@ -20,7 +20,7 @@ class AppContainer(context: Context) {
     val installedAppsRepository = InstalledAppsRepository(context)
     val usageStatsRepository = UsageStatsRepository(context)
     val currentUsageSessionRepository = CurrentUsageSessionRepository(context)
-    val assetCatalog: AssetCatalog = PlaceholderAssetCatalog()
+    val assetCatalog: AssetCatalog = ProductionAssetCatalog
     val adController: AdController = GoogleMobileAdsController(context, preferencesRepository.premiumLifetime)
     val billingManager by lazy { BillingManager(context, preferencesRepository) }
     val database: AppDatabase by lazy {

@@ -46,6 +46,8 @@ import com.conquistafoco.app.core.data.AppContainer
 import com.conquistafoco.app.feature.braindump.BrainDumpOrigin
 import com.conquistafoco.app.core.assets.MascotState
 import com.conquistafoco.app.feature.diorama.DioramaView
+import com.conquistafoco.app.core.assets.AssetCatalog
+import com.conquistafoco.app.BuildConfig
 
 @Composable
 fun HomeRoute(
@@ -55,6 +57,7 @@ fun HomeRoute(
     onOpenCollection: () -> Unit,
     onOpenStatistics: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenAssetGallery: () -> Unit,
 ) {
     val viewModel: HomeViewModel = viewModel(
         factory = HomeViewModel.factory(container.focusSessionService, container.database.focusSessionDao(), container.progressionService),
@@ -62,6 +65,7 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeScreen(
         state = state,
+        assetCatalog = container.assetCatalog,
         onSelectPreset = viewModel::selectPreset,
         onCustomMinutes = viewModel::setCustomMinutes,
         onTaskLabel = viewModel::setTaskLabel,
@@ -76,12 +80,14 @@ fun HomeRoute(
         onOpenCollection = onOpenCollection,
         onOpenStatistics = onOpenStatistics,
         onOpenPremium = onOpenPremium,
+        onOpenAssetGallery = onOpenAssetGallery,
     )
 }
 
 @Composable
 private fun HomeScreen(
     state: HomeUiState,
+    assetCatalog: AssetCatalog,
     onSelectPreset: (Int) -> Unit,
     onCustomMinutes: (String) -> Unit,
     onTaskLabel: (String) -> Unit,
@@ -96,6 +102,7 @@ private fun HomeScreen(
     onOpenCollection: () -> Unit,
     onOpenStatistics: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenAssetGallery: () -> Unit,
 ) {
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.mode) {
@@ -104,7 +111,7 @@ private fun HomeScreen(
         }
     }
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        DioramaPanel(state)
+        DioramaPanel(state, assetCatalog)
         Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
             if (state.mode == HomeMode.ACTIVE && !controlsExpanded) {
                 TextButton(
@@ -117,7 +124,7 @@ private fun HomeScreen(
         if (controlsExpanded) {
             Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xF5F4ECDD)).navigationBarsPadding()) {
             when (state.mode) {
-                HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump, onOpenCollection, onOpenStatistics, onOpenPremium)
+                HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump, onOpenCollection, onOpenStatistics, onOpenPremium, onOpenAssetGallery)
                 HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
                 HomeMode.COMPLETED -> ResultPanel(
                     title = "Sessão concluída",
@@ -166,14 +173,14 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun DioramaPanel(state: HomeUiState) {
+private fun DioramaPanel(state: HomeUiState, assetCatalog: AssetCatalog) {
     val mascotState = when (state.session?.mascotFocusMode) {
         "bed" -> MascotState.SLEEP_LOOP
         "pond" -> MascotState.SWIM_LOOP
         else -> MascotState.IDLE
     }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        DioramaView(mascotState = mascotState, focusMode = state.session?.mascotFocusMode, modifier = Modifier.fillMaxWidth())
+        DioramaView(mascotState = mascotState, focusMode = state.session?.mascotFocusMode, assetCatalog = assetCatalog, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -189,6 +196,7 @@ private fun SetupPanel(
     onOpenCollection: () -> Unit,
     onOpenStatistics: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenAssetGallery: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -230,6 +238,9 @@ private fun SetupPanel(
         TextButton(onClick = onOpenStatistics, modifier = Modifier.fillMaxWidth()) { Text("Progresso") }
         TextButton(onClick = onOpenCollection, modifier = Modifier.fillMaxWidth()) { Text("Coleção") }
         TextButton(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) { Text("Premium") }
+        if (BuildConfig.DEBUG) {
+            TextButton(onClick = onOpenAssetGallery, modifier = Modifier.fillMaxWidth()) { Text("Galeria de assets") }
+        }
         TextButton(onClick = { onOpenBrainDump(BrainDumpOrigin.HOME) }, modifier = Modifier.fillMaxWidth()) {
             Text("Tirar da cabeça")
         }

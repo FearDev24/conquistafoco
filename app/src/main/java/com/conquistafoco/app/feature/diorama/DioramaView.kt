@@ -19,24 +19,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.conquistafoco.app.core.assets.MascotState
-import com.conquistafoco.app.core.assets.PlaceholderAssetCatalog
+import com.conquistafoco.app.core.assets.AssetCatalog
+import com.conquistafoco.app.core.assets.InteractivePropType
+import com.conquistafoco.app.R
 import kotlin.math.max
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 
 @Composable
 fun DioramaView(
     mascotState: MascotState,
     focusMode: String?,
+    assetCatalog: AssetCatalog,
     modifier: Modifier = Modifier,
 ) {
     var cameraX by remember { mutableFloatStateOf(0f) }
     var viewportWidth by remember { mutableFloatStateOf(1f) }
     val scene = InitialDioramaScene
+    val backdrop = ImageBitmap.imageResource(R.drawable.diorama_base_v1)
+    val mascotImage = assetCatalog.mascot(mascotState).drawableResId?.let { ImageBitmap.imageResource(it) }
+    val bedImage = assetCatalog.interactiveProp(InteractivePropType.BED, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
+    val pondImage = assetCatalog.interactiveProp(InteractivePropType.POND, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = viewportWidth * scene.worldWidthInViewports
-    val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .5f
+    val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .25f
     LaunchedEffect(capiX, viewportWidth) {
         if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
     }
@@ -53,23 +66,28 @@ fun DioramaView(
                 },
         ) {
             val world = max(size.width * scene.worldWidthInViewports, 1f)
-            val sx = world / size.width
-            drawRect(Color(0xFF9EC5A3))
-            drawRect(Color(0xFF6F9C68), topLeft = Offset(-cameraX, size.height * .72f), size = androidx.compose.ui.geometry.Size(world, size.height * .28f))
-            drawRect(Color(0xFFB98A6B), topLeft = Offset(scene.bedAnchor.x * world - cameraX - 48f, size.height * .58f), size = androidx.compose.ui.geometry.Size(96f, 42f))
-            drawCircle(Color(0xFF5C9CC8), radius = 55f, center = Offset(scene.pondApproach.x * world - cameraX, size.height * .68f))
-            scene.slots.forEach { slot ->
-                drawCircle(Color(0xFF789C67), radius = 18f, center = Offset(slot.position.x * world - cameraX, slot.position.y * size.height))
+            drawImage(
+                image = backdrop,
+                dstOffset = IntOffset(-cameraX.roundToInt(), 0),
+                dstSize = IntSize(world.roundToInt(), size.height.roundToInt()),
+                filterQuality = FilterQuality.None,
+            )
+            bedImage?.let { image ->
+                val width = size.width * .34f
+                val height = width * image.height / image.width
+                drawImage(image, dstOffset = IntOffset((scene.bedAnchor.x * world - cameraX - width / 2).roundToInt(), (size.height * .57f - height / 2).roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
-            val mascotColor = when (mascotState) {
-                MascotState.SLEEP_LOOP, MascotState.LIE_DOWN -> Color(0xFF7E63A6)
-                MascotState.SWIM_LOOP, MascotState.ENTER_POND -> Color(0xFF3E7FA8)
-                MascotState.HAPPY -> Color(0xFFD38B45)
-                else -> Color(0xFFE0A05B)
+            pondImage?.let { image ->
+                val width = size.width * .42f
+                val height = width * image.height / image.width
+                drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), (size.height * .67f - height / 2).roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
-            drawCircle(mascotColor, radius = 30f, center = Offset(capiX * world - cameraX, size.height * .58f))
-            drawCircle(Color.White, radius = 5f, center = Offset(capiX * world - cameraX - 9f, size.height * .57f))
-            drawCircle(Color.White, radius = 5f, center = Offset(capiX * world - cameraX + 9f, size.height * .57f))
+            mascotImage?.let { image ->
+                val width = size.width * .20f
+                val height = width * image.height / image.width
+                val centerY = if (focusMode == "pond") size.height * .61f else size.height * .54f
+                drawImage(image, dstOffset = IntOffset((capiX * world - cameraX - width / 2).roundToInt(), (centerY - height / 2).roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+            }
         }
         Button(
             onClick = { cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth) },

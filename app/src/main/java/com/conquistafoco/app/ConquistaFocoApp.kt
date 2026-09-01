@@ -15,6 +15,7 @@ import com.conquistafoco.app.feature.braindump.BrainDumpRoute
 import com.conquistafoco.app.feature.collection.CollectionRoute
 import com.conquistafoco.app.feature.statistics.StatisticsRoute
 import com.conquistafoco.app.feature.premium.PremiumRoute
+import com.conquistafoco.app.feature.assets.AssetGalleryRoute
 
 @Composable
 fun ConquistaFocoApp(container: AppContainer) {
@@ -45,6 +46,7 @@ fun ConquistaFocoApp(container: AppContainer) {
                 onOpenCollection = { navController.navigate("collection") },
                 onOpenStatistics = { navController.navigate("statistics") },
                 onOpenPremium = { navController.navigate("premium") },
+                onOpenAssetGallery = { navController.navigate("asset-gallery") },
             )
         }
         composable("apps") { MonitoredAppsRoute(container = container, onBack = navController::popBackStack) }
@@ -58,5 +60,6 @@ fun ConquistaFocoApp(container: AppContainer) {
         composable("collection") { CollectionRoute(container, navController::popBackStack) }
         composable("statistics") { StatisticsRoute(container, navController::popBackStack) }
         composable("premium") { PremiumRoute(container, navController::popBackStack) }
+        composable("asset-gallery") { AssetGalleryRoute(container.assetCatalog, navController::popBackStack) }
     }
 }
