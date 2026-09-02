@@ -13,14 +13,13 @@ class CapiAnimationTest {
         assertEquals(MascotState.IDLE, states.first())
     }
 
-    @Test fun `pond focus enters before swimming`() {
+    @Test fun `pond focus approaches enters and then keeps floating`() {
         val states = CapiAnimation.timeline(MascotState.SWIM_LOOP, "pond").map { it.state }
-        assertEquals(MascotState.ENTER_POND, states.first())
-        assertTrue(states.drop(1).all { it == MascotState.SWIM_LOOP })
+        assertEquals(listOf(MascotState.WALK, MascotState.ENTER_POND, MascotState.SWIM_LOOP), states)
     }
 
-    @Test fun `bed focus lies down before sleeping`() {
+    @Test fun `bed focus approaches lies down and then sleeps`() {
         val states = CapiAnimation.timeline(MascotState.SLEEP_LOOP, "bed").map { it.state }
-        assertEquals(listOf(MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
+        assertEquals(listOf(MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
     }
 }

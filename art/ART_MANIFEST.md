@@ -33,3 +33,13 @@ Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
 - `generated/adaptive_icon_foreground_v1.png` → `app/src/main/res/drawable-nodpi/ic_launcher_foreground.png`
 - Modo: ImageGen integrado, edição de `references/icon_concept.png`.
 - Prompt: “Edit the referenced Conquista Foco app icon into an Android adaptive icon FOREGROUND asset. Preserve the same friendly pixel-art capybara holding a tiny potted sprout, with the same warm brown and natural green palette. Remove the rounded-square cream background, outer green border, clock circle, clock ticks, clock hand, ground plants, shadows, and all background elements. Output only the centered capybara holding the pot and sprout on a fully transparent canvas. Keep all important artwork inside the central 66% safe zone with generous transparent padding on every side so it survives circle, rounded-square, squircle, and teardrop launcher masks. Square 1024x1024 PNG, crisp polished pixel-art edges, no text, no logo letters, no border, no drop shadow, transparent background.”
+
+## Animações extraídas de vídeo
+
+- Fontes: `cap dormindo.mp4` e `capi mergulhando.mp4`.
+- Extração reproduzível: `tools/extract_capi_frames.py`.
+- Saída: `art/animation/capiwalksleep/`, com PNGs transparentes individuais, sheets 4×N e `animation.json`.
+- Reprodução no app: 6 FPS, alinhamento `bottomCenter` e escala comum.
+- Fluxo cama: 12 frames andando → 12 deitando → 12 dormindo em loop.
+- Fluxo lago: 12 frames andando → 10 entrando na água → 16 boiando/piscando em loop.
+- O intervalo totalmente submerso do vídeo de mergulho foi deliberadamente descartado.

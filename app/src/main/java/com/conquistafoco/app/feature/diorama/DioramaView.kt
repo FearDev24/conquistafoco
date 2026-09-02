@@ -71,6 +71,29 @@ fun DioramaView(
         }
     }
     val mascotImage = assetCatalog.mascot(frame.state).drawableResId?.let { ImageBitmap.imageResource(it) }
+    val spriteSheet = when (frame.state) {
+        MascotState.WALK -> ImageBitmap.imageResource(
+            if (focusMode == "pond") R.drawable.capi_pond_walk_sheet else R.drawable.capi_walk_sheet,
+        )
+        MascotState.LIE_DOWN -> ImageBitmap.imageResource(R.drawable.capi_lie_down_sheet)
+        MascotState.SLEEP_LOOP -> ImageBitmap.imageResource(R.drawable.capi_sleep_loop_sheet)
+        MascotState.ENTER_POND -> ImageBitmap.imageResource(R.drawable.capi_enter_pond_sheet)
+        MascotState.SWIM_LOOP -> ImageBitmap.imageResource(R.drawable.capi_float_loop_sheet)
+        else -> null
+    }
+    val spriteFrameCount = when (frame.state) {
+        MascotState.ENTER_POND -> 10
+        MascotState.SWIM_LOOP -> 16
+        else -> 12
+    }
+    val spriteFrameIndex by produceState(initialValue = 0, frame.state) {
+        var index = 0
+        while (isActive) {
+            value = index
+            delay(167)
+            index = (index + 1) % spriteFrameCount
+        }
+    }
     val bedImage = assetCatalog.interactiveProp(InteractivePropType.BED, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
     val pondImage = assetCatalog.interactiveProp(InteractivePropType.POND, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, backdrop.width, backdrop.height)
@@ -139,10 +162,16 @@ fun DioramaView(
                 val top = DioramaLayout.topFromBaseline(size.height * .87f, height)
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
-            mascotImage?.let { image ->
-                val spriteScale = DioramaLayout.spriteScale(size.height) * breathe
-                val width = image.width * spriteScale
-                val height = image.height * spriteScale
+            mascotImage?.let { fallbackImage ->
+                val image = spriteSheet ?: fallbackImage
+                val usesSheet = spriteSheet != null
+                val sheetRows = (spriteFrameCount + 3) / 4
+                val sourceWidth = if (usesSheet) image.width / 4 else image.width
+                val sourceHeight = if (usesSheet) image.height / sheetRows else image.height
+                val referenceHeight = if (usesSheet) (sourceHeight - 28).toFloat() else DioramaLayout.MASCOT_REFERENCE_HEIGHT_PX
+                val spriteScale = size.height * .13f / referenceHeight * breathe
+                val width = sourceWidth * spriteScale
+                val height = sourceHeight * spriteScale
                 val baselineY = when (focusMode) {
                     "pond" -> size.height * .835f
                     "bed" -> size.height * .79f
@@ -155,7 +184,18 @@ fun DioramaView(
                     size = androidx.compose.ui.geometry.Size(width * .68f, height * .12f),
                 )
                 val top = DioramaLayout.topFromBaseline(baselineY, height) + bob
-                drawImage(image, dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+                if (usesSheet) {
+                    drawImage(
+                        image = image,
+                        srcOffset = IntOffset((spriteFrameIndex % 4) * sourceWidth, (spriteFrameIndex / 4) * sourceHeight),
+                        srcSize = IntSize(sourceWidth, sourceHeight),
+                        dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()),
+                        dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+                        filterQuality = FilterQuality.None,
+                    )
+                } else {
+                    drawImage(image, dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+                }
             }
         }
         Button(

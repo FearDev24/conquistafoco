@@ -1,0 +1,223 @@
+{
+  "sources": [
+    "cap dormindo.mp4",
+    "capi mergulhando.mp4"
+  ],
+  "sourceFps": 24,
+  "frameRate": 6,
+  "anchor": "bottomCenter",
+  "frameSize": [
+    596,
+    506
+  ],
+  "animations": {
+    "walk": {
+      "source": "cap dormindo.mp4",
+      "frames": [
+        "walk/walk_00.png",
+        "walk/walk_01.png",
+        "walk/walk_02.png",
+        "walk/walk_03.png",
+        "walk/walk_04.png",
+        "walk/walk_05.png",
+        "walk/walk_06.png",
+        "walk/walk_07.png",
+        "walk/walk_08.png",
+        "walk/walk_09.png",
+        "walk/walk_10.png",
+        "walk/walk_11.png"
+      ],
+      "frameCount": 12,
+      "frameWidth": 596,
+      "frameHeight": 506,
+      "timesSeconds": [
+        0.0,
+        0.167,
+        0.333,
+        0.5,
+        0.667,
+        0.833,
+        1.0,
+        1.167,
+        1.333,
+        1.5,
+        1.667,
+        1.833
+      ]
+    },
+    "lie_down": {
+      "source": "cap dormindo.mp4",
+      "frames": [
+        "lie_down/lie_down_00.png",
+        "lie_down/lie_down_01.png",
+        "lie_down/lie_down_02.png",
+        "lie_down/lie_down_03.png",
+        "lie_down/lie_down_04.png",
+        "lie_down/lie_down_05.png",
+        "lie_down/lie_down_06.png",
+        "lie_down/lie_down_07.png",
+        "lie_down/lie_down_08.png",
+        "lie_down/lie_down_09.png",
+        "lie_down/lie_down_10.png",
+        "lie_down/lie_down_11.png"
+      ],
+      "frameCount": 12,
+      "frameWidth": 596,
+      "frameHeight": 506,
+      "timesSeconds": [
+        4.35,
+        4.532,
+        4.714,
+        4.895,
+        5.077,
+        5.259,
+        5.441,
+        5.623,
+        5.805,
+        5.986,
+        6.168,
+        6.35
+      ]
+    },
+    "sleep_loop": {
+      "source": "cap dormindo.mp4",
+      "frames": [
+        "sleep_loop/sleep_loop_00.png",
+        "sleep_loop/sleep_loop_01.png",
+        "sleep_loop/sleep_loop_02.png",
+        "sleep_loop/sleep_loop_03.png",
+        "sleep_loop/sleep_loop_04.png",
+        "sleep_loop/sleep_loop_05.png",
+        "sleep_loop/sleep_loop_06.png",
+        "sleep_loop/sleep_loop_07.png",
+        "sleep_loop/sleep_loop_08.png",
+        "sleep_loop/sleep_loop_09.png",
+        "sleep_loop/sleep_loop_10.png",
+        "sleep_loop/sleep_loop_11.png"
+      ],
+      "frameCount": 12,
+      "frameWidth": 596,
+      "frameHeight": 506,
+      "timesSeconds": [
+        6.55,
+        6.845,
+        7.141,
+        7.436,
+        7.732,
+        8.027,
+        8.323,
+        8.618,
+        8.914,
+        9.209,
+        9.505,
+        9.8
+      ]
+    },
+    "pond_walk": {
+      "source": "capi mergulhando.mp4",
+      "frames": [
+        "pond_walk/pond_walk_00.png",
+        "pond_walk/pond_walk_01.png",
+        "pond_walk/pond_walk_02.png",
+        "pond_walk/pond_walk_03.png",
+        "pond_walk/pond_walk_04.png",
+        "pond_walk/pond_walk_05.png",
+        "pond_walk/pond_walk_06.png",
+        "pond_walk/pond_walk_07.png",
+        "pond_walk/pond_walk_08.png",
+        "pond_walk/pond_walk_09.png",
+        "pond_walk/pond_walk_10.png",
+        "pond_walk/pond_walk_11.png"
+      ],
+      "frameCount": 12,
+      "frameWidth": 596,
+      "frameHeight": 506,
+      "timesSeconds": [
+        0.0,
+        0.167,
+        0.333,
+        0.5,
+        0.667,
+        0.833,
+        1.0,
+        1.167,
+        1.333,
+        1.5,
+        1.667,
+        1.833
+      ]
+    },
+    "enter_pond": {
+      "source": "capi mergulhando.mp4",
+      "frames": [
+        "enter_pond/enter_pond_00.png",
+        "enter_pond/enter_pond_01.png",
+        "enter_pond/enter_pond_02.png",
+        "enter_pond/enter_pond_03.png",
+        "enter_pond/enter_pond_04.png",
+        "enter_pond/enter_pond_05.png",
+        "enter_pond/enter_pond_06.png",
+        "enter_pond/enter_pond_07.png",
+        "enter_pond/enter_pond_08.png",
+        "enter_pond/enter_pond_09.png"
+      ],
+      "frameCount": 10,
+      "frameWidth": 596,
+      "frameHeight": 506,
+      "timesSeconds": [
+        4.35,
+        4.45,
+        4.55,
+        4.65,
+        4.75,
+        4.85,
+        4.95,
+        5.05,
+        5.15,
+        5.25
+      ]
+    },
+    "float_loop": {
+      "source": "capi mergulhando.mp4",
+      "frames": [
+        "float_loop/float_loop_00.png",
+        "float_loop/float_loop_01.png",
+        "float_loop/float_loop_02.png",
+        "float_loop/float_loop_03.png",
+        "float_loop/float_loop_04.png",
+        "float_loop/float_loop_05.png",
+        "float_loop/float_loop_06.png",
+        "float_loop/float_loop_07.png",
+        "float_loop/float_loop_08.png",
+        "float_loop/float_loop_09.png",
+        "float_loop/float_loop_10.png",
+        "float_loop/float_loop_11.png",
+        "float_loop/float_loop_12.png",
+        "float_loop/float_loop_13.png",
+        "float_loop/float_loop_14.png",
+        "float_loop/float_loop_15.png"
+      ],
+      "frameCount": 16,
+      "frameWidth": 596,
+      "frameHeight": 506,
+      "timesSeconds": [
+        6.05,
+        6.3,
+        6.55,
+        6.8,
+        7.05,
+        7.3,
+        7.55,
+        7.8,
+        8.05,
+        8.3,
+        8.55,
+        8.8,
+        9.05,
+        9.3,
+        9.55,
+        9.8
+      ]
+    }
+  }
+}

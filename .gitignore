@@ -4,3 +4,5 @@ local.properties
 **/build/
 *.iml
 *.zip
+# Cópia antiga; a fonte equivalente versionada é "cap dormindo.mp4".
+/capiwalksleep.mp4
