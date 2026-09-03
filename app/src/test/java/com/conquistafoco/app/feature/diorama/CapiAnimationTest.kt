@@ -5,14 +5,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CapiAnimationTest {
-    @Test fun `idle remains on video driven idle state`() {
-        val states = CapiAnimation.timeline(MascotState.IDLE, null).map { it.state }
-        assertEquals(listOf(MascotState.IDLE), states)
+    @Test fun `idle alternates video rest and mirrored roaming`() {
+        val timeline = CapiAnimation.timeline(MascotState.IDLE, null)
+        assertEquals(listOf(MascotState.IDLE, MascotState.WALK, MascotState.IDLE, MascotState.WALK), timeline.map { it.state })
+        assertEquals(listOf(false, false, false, true), timeline.map { it.facingLeft })
+        assertEquals(timeline.first().xOffset, timeline.last().xOffset)
     }
 
     @Test fun `pond focus approaches enters and then keeps floating`() {
-        val states = CapiAnimation.timeline(MascotState.SWIM_LOOP, "pond").map { it.state }
+        val timeline = CapiAnimation.timeline(MascotState.SWIM_LOOP, "pond")
+        val states = timeline.map { it.state }
         assertEquals(listOf(MascotState.WALK, MascotState.ENTER_POND, MascotState.SWIM_LOOP), states)
+        assertEquals(true, timeline.first().facingLeft)
     }
 
     @Test fun `bed focus approaches lies down and then sleeps`() {

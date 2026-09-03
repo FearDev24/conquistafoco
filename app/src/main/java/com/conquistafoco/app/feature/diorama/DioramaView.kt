@@ -18,8 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -160,17 +162,23 @@ fun DioramaView(
                 }
                 val centerX = (capiX + animatedXOffset) * world - cameraX
                 val top = DioramaLayout.topFromBaseline(baselineY, height)
-                if (usesSheet) {
-                    drawImage(
-                        image = image,
-                        srcOffset = IntOffset((spriteFrameIndex % 4) * sourceWidth, (spriteFrameIndex / 4) * sourceHeight),
-                        srcSize = IntSize(sourceWidth, sourceHeight),
-                        dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()),
-                        dstSize = IntSize(width.roundToInt(), height.roundToInt()),
-                        filterQuality = FilterQuality.None,
-                    )
-                } else {
-                    drawImage(image, dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+                withTransform({
+                    if (frame.facingLeft) {
+                        scale(-1f, 1f, Offset(centerX, top + height / 2f))
+                    }
+                }) {
+                    if (usesSheet) {
+                        drawImage(
+                            image = image,
+                            srcOffset = IntOffset((spriteFrameIndex % 4) * sourceWidth, (spriteFrameIndex / 4) * sourceHeight),
+                            srcSize = IntSize(sourceWidth, sourceHeight),
+                            dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()),
+                            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+                            filterQuality = FilterQuality.None,
+                        )
+                    } else {
+                        drawImage(image, dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+                    }
                 }
             }
         }

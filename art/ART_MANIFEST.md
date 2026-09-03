@@ -42,6 +42,8 @@ Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
 - Reprodução no app: 4 FPS na espera e flutuação, 6 FPS nos demais movimentos,
   alinhamento `bottomCenter` e escala normalizada por família de vídeo.
 - Fluxo ocioso: 40 frames esperando, piscando, sentando, bebendo e voltando em loop.
+- No jardim, a espera alterna com passeios curtos; a caminhada é espelhada ao voltar
+  ou ao seguir para cama/lago, mantendo a Capi voltada para o sentido do movimento.
 - Fluxo cama: 12 frames andando → 12 deitando → 12 dormindo em loop.
 - Fluxo lago: 12 frames andando → 18 entrando, emergindo e fechando os olhos →
   16 frames somente boiando/piscando em loop suave.
