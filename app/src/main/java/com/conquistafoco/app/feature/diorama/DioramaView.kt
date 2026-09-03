@@ -51,6 +51,7 @@ fun DioramaView(
     mascotState: MascotState,
     focusMode: String?,
     assetCatalog: AssetCatalog,
+    showFindCapi: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     var cameraX by remember { mutableFloatStateOf(0f) }
@@ -113,7 +114,7 @@ fun DioramaView(
         label = "capi bob",
     )
     val scope = rememberCoroutineScope()
-    LaunchedEffect(capiX, viewportWidth, viewportHeight) {
+    LaunchedEffect(capiX, animatedXOffset, viewportWidth, viewportHeight) {
         if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
     }
     Box(modifier = modifier.fillMaxSize()) {
@@ -198,9 +199,11 @@ fun DioramaView(
                 }
             }
         }
-        Button(
-            onClick = { cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth) },
-            modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 24.dp, vertical = 12.dp),
-        ) { Text("Encontrar Capi", style = MaterialTheme.typography.labelSmall) }
+        if (showFindCapi) {
+            Button(
+                onClick = { cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth) },
+                modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 24.dp, vertical = 12.dp),
+            ) { Text("Encontrar Capi", style = MaterialTheme.typography.labelSmall) }
+        }
     }
 }

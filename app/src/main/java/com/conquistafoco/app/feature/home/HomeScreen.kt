@@ -1,18 +1,20 @@
 package com.conquistafoco.app.feature.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,8 +23,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,12 +36,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.alpha
+import kotlinx.coroutines.delay
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.conquistafoco.app.core.data.AppContainer
@@ -105,27 +109,39 @@ private fun HomeScreen(
     onOpenAssetGallery: () -> Unit,
 ) {
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
+    var focusHudExpanded by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(state.mode) {
+        if (state.mode == HomeMode.ACTIVE) {
+            controlsExpanded = false
+            focusHudExpanded = true
+        }
         if (state.mode == HomeMode.COMPLETED || state.mode == HomeMode.CANCELLED) {
             controlsExpanded = true
         }
     }
+    LaunchedEffect(state.mode, focusHudExpanded) {
+        if (state.mode == HomeMode.ACTIVE && focusHudExpanded) {
+            delay(6_000)
+            focusHudExpanded = false
+        }
+    }
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         DioramaPanel(state, assetCatalog)
-        Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            if (state.mode == HomeMode.ACTIVE && !controlsExpanded) {
-                TextButton(
-                    onClick = { controlsExpanded = true },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .padding(bottom = 18.dp)
-                        .background(Color(0xDD23483D), RoundedCornerShape(24.dp)),
-                ) { Text(formatClock(state.remainingSeconds), fontSize = 18.sp, color = Color.White) }
-            }
-        if (controlsExpanded) {
+        if (state.mode == HomeMode.ACTIVE) {
+            FocusHud(
+                state = state,
+                expanded = focusHudExpanded,
+                onToggleExpanded = { focusHudExpanded = !focusHudExpanded },
+                onPause = onPause,
+                onCancel = onRequestCancel,
+                onOpenBrainDump = { onOpenBrainDump(BrainDumpOrigin.FOCUS) },
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        } else if (controlsExpanded) {
             Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xF5F4ECDD)).navigationBarsPadding()) {
             when (state.mode) {
                 HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump, onOpenCollection, onOpenStatistics, onOpenPremium, onOpenAssetGallery)
-                HomeMode.ACTIVE -> ActiveFocusPanel(state, onPause, onRequestCancel) { onOpenBrainDump(BrainDumpOrigin.FOCUS) }
+                HomeMode.ACTIVE -> Unit
                 HomeMode.COMPLETED -> ResultPanel(
                     title = "Sessão concluída",
                     message = formatCompletedMinutes(state.session?.plannedDurationSeconds?.div(60) ?: 0),
@@ -148,17 +164,6 @@ private fun HomeScreen(
             ) {
                 Text("Configurar foco", style = MaterialTheme.typography.titleMedium, color = Color.White)
             }
-        } else if (state.mode == HomeMode.ACTIVE) {
-            TextButton(
-                onClick = { controlsExpanded = true },
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = 18.dp)
-                    .background(Color(0xDD23483D), RoundedCornerShape(28.dp)),
-            ) {
-                Text("Mostrar controles", style = MaterialTheme.typography.labelLarge, color = Color.White)
-            }
-        }
         }
     }
     if (state.showCancelConfirmation) {
@@ -180,7 +185,13 @@ private fun DioramaPanel(state: HomeUiState, assetCatalog: AssetCatalog) {
         else -> MascotState.IDLE
     }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        DioramaView(mascotState = mascotState, focusMode = state.session?.mascotFocusMode, assetCatalog = assetCatalog, modifier = Modifier.fillMaxWidth())
+        DioramaView(
+            mascotState = mascotState,
+            focusMode = state.session?.mascotFocusMode,
+            assetCatalog = assetCatalog,
+            showFindCapi = state.mode != HomeMode.ACTIVE,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -248,27 +259,50 @@ private fun SetupPanel(
 }
 
 @Composable
-private fun ActiveFocusPanel(
+private fun FocusHud(
     state: HomeUiState,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
     onPause: () -> Unit,
     onCancel: () -> Unit,
     onOpenBrainDump: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val hudAlpha by animateFloatAsState(if (expanded) .82f else .36f, label = "focus HUD opacity")
+    val progress = if (state.plannedSeconds > 0) {
+        (state.elapsedSeconds.toFloat() / state.plannedSeconds).coerceIn(0f, 1f)
+    } else 0f
     Column(
-        modifier = Modifier.fillMaxWidth().padding(24.dp),
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 10.dp, start = 24.dp, end = 24.dp)
+            .widthIn(min = 132.dp, max = 310.dp)
+            .alpha(hudAlpha)
+            .background(Color(0xFF163E35), RoundedCornerShape(24.dp))
+            .clickable(onClick = onToggleExpanded)
+            .padding(horizontal = 18.dp, vertical = if (expanded) 12.dp else 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(if (state.paused) "Pausa tranquila" else "Tempo de foco", style = MaterialTheme.typography.titleLarge)
-        Text(formatClock(state.remainingSeconds), fontSize = 56.sp, fontWeight = FontWeight.Bold)
-        state.session?.label?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onPause) { Text(if (state.paused) "Retomar" else "Pausar") }
-            OutlinedButton(onClick = onCancel) { Text("Encerrar") }
+        if (expanded) {
+            Text(if (state.paused) "Pausa tranquila" else "Tempo de foco", style = MaterialTheme.typography.labelSmall, color = Color.White)
         }
-        TextButton(onClick = onOpenBrainDump) { Text("Tirar da cabeça") }
-        Text("Sem anúncios durante o foco.", modifier = Modifier.padding(top = 18.dp), style = MaterialTheme.typography.bodySmall)
+        Text(formatClock(state.remainingSeconds), fontSize = if (expanded) 24.sp else 18.sp, color = Color.White)
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier.fillMaxWidth().height(3.dp),
+            color = Color(0xFFA9CF78),
+            trackColor = Color.White.copy(alpha = .18f),
+        )
+        if (expanded) {
+            state.session?.label?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Color.White) }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onPause) { Text(if (state.paused) "Retomar" else "Pausar", color = Color.White) }
+                TextButton(onClick = onCancel) { Text("Encerrar", color = Color.White) }
+            }
+            TextButton(onClick = onOpenBrainDump) { Text("Tirar da cabeça", color = Color.White) }
+            Text("Sem anúncios durante o foco.", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .8f))
+        }
     }
 }
 
