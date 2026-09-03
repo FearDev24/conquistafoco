@@ -16,7 +16,8 @@ class DioramaSceneTest {
     }
 
     @Test fun `interactive props use the ground baseline`() {
-        assertTrue(DioramaLayout.GROUND_BASELINE > DioramaLayout.POND_MASCOT_BASELINE)
-        assertTrue(DioramaLayout.GROUND_BASELINE > DioramaLayout.BED_MASCOT_BASELINE)
+        assertEquals(DioramaLayout.GROUND_BASELINE, DioramaLayout.IDLE_MASCOT_BASELINE)
+        assertTrue(DioramaLayout.POND_MASCOT_BASELINE < DioramaLayout.GROUND_BASELINE)
+        assertTrue(DioramaLayout.BED_MASCOT_BASELINE < DioramaLayout.GROUND_BASELINE)
     }
 }

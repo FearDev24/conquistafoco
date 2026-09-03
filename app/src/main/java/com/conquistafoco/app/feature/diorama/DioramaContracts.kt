@@ -28,10 +28,12 @@ object DioramaCamera {
 
 object DioramaLayout {
     const val MASCOT_REFERENCE_HEIGHT_PX = 251f
-    const val GROUND_BASELINE = .94f
-    const val BED_MASCOT_BASELINE = .89f
-    const val POND_MASCOT_BASELINE = .90f
-    const val IDLE_MASCOT_BASELINE = .89f
+    // Linha de apoio indicada na composição visual do jardim.
+    const val GROUND_BASELINE = .855f
+    // Ao interagir, a base da Capi recua para dentro do objeto, preservando a profundidade.
+    const val BED_MASCOT_BASELINE = GROUND_BASELINE - .04f
+    const val POND_MASCOT_BASELINE = GROUND_BASELINE - .04f
+    const val IDLE_MASCOT_BASELINE = GROUND_BASELINE
 
     fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
         maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())
