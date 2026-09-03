@@ -32,9 +32,13 @@ private data class GalleryEntry(
 @Composable
 fun AssetGalleryRoute(catalog: AssetCatalog, onBack: () -> Unit) {
     val entries = buildList {
+        add(GalleryEntry(catalog.environment("sky_forest"), "SKY · camada modular · largura do mundo"))
+        add(GalleryEntry(catalog.environment("wall_basic"), "WALL · camada modular · proporção preservada"))
+        add(GalleryEntry(catalog.environment("ground_grass"), "GROUND · camada modular · proporção preservada"))
         MascotState.entries.forEach { add(GalleryEntry(catalog.mascot(it), "MASCOT · baseline inferior · estado ${it.name}")) }
-        add(GalleryEntry(catalog.interactiveProp(InteractivePropType.BED, "basic"), "BED · anchor fixo · z 9/11"))
-        add(GalleryEntry(catalog.interactiveProp(InteractivePropType.POND, "basic"), "POND · approach fixo · z 9/11"))
+        add(GalleryEntry(catalog.interactiveProp(InteractivePropType.BED, "garden"), "BED · bottom center · escala 0.55 viewport"))
+        add(GalleryEntry(catalog.interactiveProp(InteractivePropType.POND, "leaves"), "POND EMPTY · bottom center · escala 0.72 viewport"))
+        add(GalleryEntry(catalog.interactiveProp(InteractivePropType.POND, "clear"), "POND OCCUPIED · mesmo anchor e escala"))
         add(GalleryEntry(catalog.decoration("basic_pot"), "POT · GROUND_* · z 12"))
         add(GalleryEntry(catalog.decoration("garden_flower"), "FLOWER · GROUND_* · z 12"))
         add(GalleryEntry(catalog.decoration("shelf_plant"), "SHELF_PLANT · SHELF_* · z 6"))

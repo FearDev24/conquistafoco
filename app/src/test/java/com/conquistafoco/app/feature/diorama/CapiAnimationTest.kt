@@ -23,4 +23,12 @@ class CapiAnimationTest {
         val states = CapiAnimation.timeline(MascotState.SLEEP_LOOP, "bed").map { it.state }
         assertEquals(listOf(MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
     }
+
+    @Test fun `pond removes leaves exactly while Capi enters or occupies it`() {
+        assertEquals("leaves", CapiAnimation.pondVariant(MascotState.WALK))
+        assertEquals("clear", CapiAnimation.pondVariant(MascotState.ENTER_POND))
+        assertEquals("clear", CapiAnimation.pondVariant(MascotState.SWIM_LOOP))
+        assertEquals("clear", CapiAnimation.pondVariant(MascotState.EXIT_POND))
+        assertEquals("leaves", CapiAnimation.pondVariant(MascotState.IDLE))
+    }
 }

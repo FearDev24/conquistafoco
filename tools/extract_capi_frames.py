@@ -50,9 +50,9 @@ def transparent_frame(frame_bgr: np.ndarray, background: str) -> Image.Image:
         alpha = np.clip((distance - 12) * 12, 0, 255).astype(np.uint8)
         color_spread = rgb.max(axis=2).astype(np.int16) - rgb.min(axis=2).astype(np.int16)
         pale_ground_shadow = (
-            (np.indices(alpha.shape)[0] > 470)
-            & (color_spread < 22)
-            & (rgb.mean(axis=2) > 150)
+            (np.indices(alpha.shape)[0] > 590)
+            & (color_spread < 50)
+            & (rgb.mean(axis=2) > 140)
         )
         alpha[pale_ground_shadow] = 0
     binary = (alpha > 48).astype(np.uint8)

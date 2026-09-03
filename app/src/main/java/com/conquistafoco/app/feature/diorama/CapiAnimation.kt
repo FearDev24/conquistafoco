@@ -10,6 +10,11 @@ data class CapiAnimationFrame(
 )
 
 object CapiAnimation {
+    fun pondVariant(state: MascotState): String = when (state) {
+        MascotState.ENTER_POND, MascotState.SWIM_LOOP, MascotState.EXIT_POND -> "clear"
+        else -> "leaves"
+    }
+
     fun timeline(target: MascotState, focusMode: String?): List<CapiAnimationFrame> = when {
         focusMode == "pond" -> listOf(
             CapiAnimationFrame(MascotState.WALK, 2_000, -.055f, facingLeft = true),

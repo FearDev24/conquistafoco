@@ -8,7 +8,7 @@
   "anchor": "bottomCenter",
   "frameSize": [
     596,
-    604
+    589
   ],
   "animations": {
     "idle": {
@@ -58,7 +58,7 @@
       ],
       "frameCount": 40,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         0.0,
         0.25,
@@ -121,7 +121,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         0.0,
         0.167,
@@ -156,7 +156,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         4.35,
         4.532,
@@ -191,7 +191,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         6.55,
         6.845,
@@ -226,7 +226,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         0.0,
         0.167,
@@ -267,7 +267,7 @@
       ],
       "frameCount": 18,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         4.35,
         4.45,
@@ -312,7 +312,7 @@
       ],
       "frameCount": 16,
       "frameWidth": 596,
-      "frameHeight": 604,
+      "frameHeight": 589,
       "timesSeconds": [
         7.8,
         8.05,

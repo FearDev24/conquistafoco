@@ -28,6 +28,19 @@ Assets gerados com o modo integrado da skill `imagegen`, usando as referências
    estátua e revestimento botânico.
 
 Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
+
+## Pacote modular do jardim
+
+- Originais preservados em `pacote assets cap/`.
+- `ceu mais floresta.png` → `garden_sky_forest.png`.
+- `muro do jardim.png` → `garden_wall_basic.png`.
+- `solo do jardin.png` → `garden_ground_grass.png`.
+- `cama da capi.png` → `prop_bed_garden.png`.
+- `lago do jardim.png` → `prop_pond_leaves.png`.
+- `lago sem folhas.png` → `prop_pond_clear.png`.
+- Céu, muro e solo são renderizados em camadas independentes, sem deformação.
+- A lagoa troca de folhas para água livre no primeiro frame de entrada da Capi,
+  mantendo escala, posição e anchor idênticos.
 # Ícone adaptativo
 
 - `generated/adaptive_icon_foreground_v1.png` → `app/src/main/res/drawable-nodpi/ic_launcher_foreground.png`
@@ -42,6 +55,7 @@ Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
 - Reprodução no app: 4 FPS na espera e flutuação, 6 FPS nos demais movimentos,
   alinhamento `bottomCenter` e escala normalizada por família de vídeo.
 - Fluxo ocioso: 40 frames esperando, piscando, sentando, bebendo e voltando em loop.
+- A sombra clara do chão presente no vídeo de espera é removida durante o chroma key.
 - No jardim, a espera alterna com passeios curtos; a caminhada é espelhada ao voltar
   ou ao seguir para cama/lago, mantendo a Capi voltada para o sentido do movimento.
 - Fluxo cama: 12 frames andando → 12 deitando → 12 dormindo em loop.

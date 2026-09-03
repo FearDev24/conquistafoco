@@ -51,7 +51,12 @@ fun DioramaView(
     var viewportWidth by remember { mutableFloatStateOf(1f) }
     var viewportHeight by remember { mutableFloatStateOf(1f) }
     val scene = InitialDioramaScene
-    val backdrop = ImageBitmap.imageResource(R.drawable.diorama_base_v1)
+    val skyAsset = assetCatalog.environment("sky_forest")
+    val wallAsset = assetCatalog.environment("wall_basic")
+    val groundAsset = assetCatalog.environment("ground_grass")
+    val skyImage = ImageBitmap.imageResource(requireNotNull(skyAsset.drawableResId))
+    val wallImage = ImageBitmap.imageResource(requireNotNull(wallAsset.drawableResId))
+    val groundImage = ImageBitmap.imageResource(requireNotNull(groundAsset.drawableResId))
     val timeline = remember(mascotState, focusMode) { CapiAnimation.timeline(mascotState, focusMode) }
     val frame by produceState(initialValue = timeline.first(), timeline) {
         var index = 0
@@ -91,9 +96,11 @@ fun DioramaView(
             index = (index + 1) % spriteFrameCount
         }
     }
-    val bedImage = assetCatalog.interactiveProp(InteractivePropType.BED, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
-    val pondImage = assetCatalog.interactiveProp(InteractivePropType.POND, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
-    val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, backdrop.width, backdrop.height)
+    val bedAsset = assetCatalog.interactiveProp(InteractivePropType.BED, "garden")
+    val bedImage = bedAsset.drawableResId?.let { ImageBitmap.imageResource(it) }
+    val pondAsset = assetCatalog.interactiveProp(InteractivePropType.POND, CapiAnimation.pondVariant(frame.state))
+    val pondImage = pondAsset.drawableResId?.let { ImageBitmap.imageResource(it) }
+    val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, skyImage.width, skyImage.height)
     val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .10f
     val animatedXOffset by animateFloatAsState(
         frame.xOffset,
@@ -118,21 +125,36 @@ fun DioramaView(
                     }
                 },
         ) {
-            val world = DioramaLayout.worldWidth(size.width, size.height, backdrop.width, backdrop.height)
+            val world = DioramaLayout.worldWidth(size.width, size.height, skyImage.width, skyImage.height)
+            val skyHeight = world * skyImage.height / skyImage.width
             drawImage(
-                image = backdrop,
+                image = skyImage,
                 dstOffset = IntOffset(-cameraX.roundToInt(), 0),
-                dstSize = IntSize(world.roundToInt(), size.height.roundToInt()),
+                dstSize = IntSize(world.roundToInt(), skyHeight.roundToInt()),
+                filterQuality = FilterQuality.None,
+            )
+            val wallHeight = world * wallImage.height / wallImage.width
+            drawImage(
+                image = wallImage,
+                dstOffset = IntOffset(-cameraX.roundToInt(), 0),
+                dstSize = IntSize(world.roundToInt(), wallHeight.roundToInt()),
+                filterQuality = FilterQuality.None,
+            )
+            val groundHeight = world * groundImage.height / groundImage.width
+            drawImage(
+                image = groundImage,
+                dstOffset = IntOffset(-cameraX.roundToInt(), (size.height * .50f).roundToInt()),
+                dstSize = IntSize(world.roundToInt(), groundHeight.roundToInt()),
                 filterQuality = FilterQuality.None,
             )
             bedImage?.let { image ->
-                val width = size.width * .30f
+                val width = size.width * bedAsset.defaultScale
                 val height = width * image.height / image.width
                 val top = DioramaLayout.topFromBaseline(size.height * .83f, height)
                 drawImage(image, dstOffset = IntOffset((scene.bedAnchor.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             pondImage?.let { image ->
-                val width = size.width * .52f
+                val width = size.width * pondAsset.defaultScale
                 val height = width * image.height / image.width
                 val top = DioramaLayout.topFromBaseline(size.height * .87f, height)
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
@@ -145,7 +167,7 @@ fun DioramaView(
                 val sourceHeight = if (usesSheet) image.height / sheetRows else image.height
                 val referenceHeight = if (usesSheet) {
                     when (frame.state) {
-                        MascotState.IDLE -> 577f
+                        MascotState.IDLE -> (sourceHeight - 28).toFloat()
                         MascotState.WALK -> if (focusMode == "pond") 478f else 452f
                         MascotState.LIE_DOWN, MascotState.SLEEP_LOOP -> 452f
                         MascotState.ENTER_POND, MascotState.SWIM_LOOP -> 478f
