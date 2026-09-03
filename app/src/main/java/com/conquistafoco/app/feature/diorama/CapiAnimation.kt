@@ -12,7 +12,7 @@ object CapiAnimation {
     fun timeline(target: MascotState, focusMode: String?): List<CapiAnimationFrame> = when {
         focusMode == "pond" -> listOf(
             CapiAnimationFrame(MascotState.WALK, 2_000, -.055f),
-            CapiAnimationFrame(MascotState.ENTER_POND, 1_670),
+            CapiAnimationFrame(MascotState.ENTER_POND, 3_006),
             CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000),
         )
         focusMode == "bed" -> listOf(

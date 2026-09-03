@@ -255,9 +255,17 @@
         "enter_pond/enter_pond_06.png",
         "enter_pond/enter_pond_07.png",
         "enter_pond/enter_pond_08.png",
-        "enter_pond/enter_pond_09.png"
+        "enter_pond/enter_pond_09.png",
+        "enter_pond/enter_pond_10.png",
+        "enter_pond/enter_pond_11.png",
+        "enter_pond/enter_pond_12.png",
+        "enter_pond/enter_pond_13.png",
+        "enter_pond/enter_pond_14.png",
+        "enter_pond/enter_pond_15.png",
+        "enter_pond/enter_pond_16.png",
+        "enter_pond/enter_pond_17.png"
       ],
-      "frameCount": 10,
+      "frameCount": 18,
       "frameWidth": 596,
       "frameHeight": 604,
       "timesSeconds": [
@@ -270,7 +278,15 @@
         4.95,
         5.05,
         5.15,
-        5.25
+        5.25,
+        6.05,
+        6.3,
+        6.55,
+        6.8,
+        7.05,
+        7.3,
+        7.55,
+        7.8
       ]
     },
     "float_loop": {
@@ -298,13 +314,6 @@
       "frameWidth": 596,
       "frameHeight": 604,
       "timesSeconds": [
-        6.05,
-        6.3,
-        6.55,
-        6.8,
-        7.05,
-        7.3,
-        7.55,
         7.8,
         8.05,
         8.3,
@@ -313,7 +322,14 @@
         9.05,
         9.3,
         9.55,
-        9.8
+        9.8,
+        9.55,
+        9.3,
+        9.05,
+        8.8,
+        8.55,
+        8.3,
+        8.05
       ]
     }
   }

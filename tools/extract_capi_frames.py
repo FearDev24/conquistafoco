@@ -19,10 +19,20 @@ SEGMENTS = {
     "lie_down": ("cap dormindo.mp4", np.linspace(4.35, 6.35, 12, endpoint=True), "green", 6),
     "sleep_loop": ("cap dormindo.mp4", np.linspace(6.55, 9.80, 12, endpoint=True), "green", 6),
     "pond_walk": ("capi mergulhando.mp4", np.linspace(0.0, 2.0, 12, endpoint=False), "green", 6),
-    # Stop before the fully submerged frames around 5.6s.
-    "enter_pond": ("capi mergulhando.mp4", np.linspace(4.35, 5.25, 10, endpoint=True), "green", 6),
-    # Starts after she resurfaces and includes a complete blink cycle.
-    "float_loop": ("capi mergulhando.mp4", np.linspace(6.05, 9.80, 16, endpoint=True), "green", 4),
+    # Skip the fully submerged interval, then finish after resurfacing with her eyes closed.
+    "enter_pond": (
+        "capi mergulhando.mp4",
+        np.concatenate((np.linspace(4.35, 5.25, 10), np.linspace(6.05, 7.80, 8))),
+        "green",
+        6,
+    ),
+    # Stable floating only. Play the blink forward and backward for a seamless loop.
+    "float_loop": (
+        "capi mergulhando.mp4",
+        np.concatenate((np.linspace(7.80, 9.80, 9), np.linspace(9.55, 8.05, 7))),
+        "green",
+        4,
+    ),
 }
 
 

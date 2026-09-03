@@ -43,7 +43,8 @@ Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
   alinhamento `bottomCenter` e escala normalizada por família de vídeo.
 - Fluxo ocioso: 40 frames esperando, piscando, sentando, bebendo e voltando em loop.
 - Fluxo cama: 12 frames andando → 12 deitando → 12 dormindo em loop.
-- Fluxo lago: 12 frames andando → 10 entrando na água → 16 boiando/piscando em loop.
+- Fluxo lago: 12 frames andando → 18 entrando, emergindo e fechando os olhos →
+  16 frames somente boiando/piscando em loop suave.
 - O intervalo totalmente submerso do vídeo de mergulho foi deliberadamente descartado.
 - Não há troca para imagem estática nem deslocamento vertical procedural: todo movimento
   visual da Capi no diorama vem dos frames extraídos dos vídeos.

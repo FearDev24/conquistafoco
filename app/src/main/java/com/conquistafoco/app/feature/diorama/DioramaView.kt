@@ -73,7 +73,7 @@ fun DioramaView(
     }
     val spriteFrameCount = when (frame.state) {
         MascotState.IDLE -> 40
-        MascotState.ENTER_POND -> 10
+        MascotState.ENTER_POND -> 18
         MascotState.SWIM_LOOP -> 16
         else -> 12
     }
