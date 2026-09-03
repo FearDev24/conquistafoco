@@ -150,13 +150,13 @@ fun DioramaView(
             bedImage?.let { image ->
                 val width = size.width * bedAsset.defaultScale
                 val height = width * image.height / image.width
-                val top = DioramaLayout.topFromBaseline(size.height * .83f, height)
+                val top = DioramaLayout.topFromBaseline(size.height * DioramaLayout.GROUND_BASELINE, height)
                 drawImage(image, dstOffset = IntOffset((scene.bedAnchor.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             pondImage?.let { image ->
                 val width = size.width * pondAsset.defaultScale
                 val height = width * image.height / image.width
-                val top = DioramaLayout.topFromBaseline(size.height * .87f, height)
+                val top = DioramaLayout.topFromBaseline(size.height * DioramaLayout.GROUND_BASELINE, height)
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             mascotImage?.let { fallbackImage ->
@@ -178,9 +178,9 @@ fun DioramaView(
                 val width = sourceWidth * spriteScale
                 val height = sourceHeight * spriteScale
                 val baselineY = when (focusMode) {
-                    "pond" -> size.height * .835f
-                    "bed" -> size.height * .79f
-                    else -> size.height * .80f
+                    "pond" -> size.height * DioramaLayout.POND_MASCOT_BASELINE
+                    "bed" -> size.height * DioramaLayout.BED_MASCOT_BASELINE
+                    else -> size.height * DioramaLayout.IDLE_MASCOT_BASELINE
                 }
                 val centerX = (capiX + animatedXOffset) * world - cameraX
                 val top = DioramaLayout.topFromBaseline(baselineY, height)

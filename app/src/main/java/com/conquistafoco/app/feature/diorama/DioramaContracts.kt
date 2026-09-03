@@ -28,6 +28,10 @@ object DioramaCamera {
 
 object DioramaLayout {
     const val MASCOT_REFERENCE_HEIGHT_PX = 251f
+    const val GROUND_BASELINE = .94f
+    const val BED_MASCOT_BASELINE = .89f
+    const val POND_MASCOT_BASELINE = .90f
+    const val IDLE_MASCOT_BASELINE = .89f
 
     fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
         maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())
@@ -39,12 +43,15 @@ object DioramaLayout {
 
 val InitialDioramaScene = DioramaSceneDefinition(
     slots = listOf(
-        DioramaSlot("SHELF_LEFT_1", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.12f, .28f), 5),
-        DioramaSlot("SHELF_LEFT_2", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.25f, .24f), 5),
-        DioramaSlot("SHELF_CENTER_1", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.43f, .30f), 5),
-        DioramaSlot("SHELF_CENTER_2", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.57f, .25f), 5),
-        DioramaSlot("SHELF_RIGHT_1", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.74f, .29f), 5),
-        DioramaSlot("SHELF_RIGHT_2", setOf(DecorationCategory.SHELF_PLANT, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.88f, .24f), 5),
+        // Pontos estruturais do muro. Cada posição poderá receber uma prateleira e seus itens.
+        DioramaSlot("WALL_SHELF_TOP_1", setOf(DecorationCategory.SHELF), WorldPoint(.10f, .25f), 5),
+        DioramaSlot("WALL_SHELF_TOP_2", setOf(DecorationCategory.SHELF), WorldPoint(.36f, .25f), 5),
+        DioramaSlot("WALL_SHELF_TOP_3", setOf(DecorationCategory.SHELF), WorldPoint(.64f, .25f), 5),
+        DioramaSlot("WALL_SHELF_TOP_4", setOf(DecorationCategory.SHELF), WorldPoint(.90f, .25f), 5),
+        DioramaSlot("WALL_SHELF_BOTTOM_1", setOf(DecorationCategory.SHELF), WorldPoint(.18f, .39f), 5),
+        DioramaSlot("WALL_SHELF_BOTTOM_2", setOf(DecorationCategory.SHELF), WorldPoint(.43f, .39f), 5),
+        DioramaSlot("WALL_SHELF_BOTTOM_3", setOf(DecorationCategory.SHELF), WorldPoint(.57f, .39f), 5),
+        DioramaSlot("WALL_SHELF_BOTTOM_4", setOf(DecorationCategory.SHELF), WorldPoint(.82f, .39f), 5),
         DioramaSlot("GROUND_LEFT_BACK", setOf(DecorationCategory.FLOWER, DecorationCategory.BUSH, DecorationCategory.STATUE), WorldPoint(.12f, .68f), 8),
         DioramaSlot("GROUND_LEFT_FRONT", setOf(DecorationCategory.FLOWER, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.24f, .83f), 12),
         DioramaSlot("GROUND_CENTER_FRONT", setOf(DecorationCategory.FLOWER, DecorationCategory.POT, DecorationCategory.STATUE), WorldPoint(.50f, .84f), 12),

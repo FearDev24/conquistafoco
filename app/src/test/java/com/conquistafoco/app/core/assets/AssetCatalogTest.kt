@@ -13,6 +13,7 @@ class AssetCatalogTest {
         assertEquals(leaves.anchor, clear.anchor)
         assertEquals(leaves.placement, clear.placement)
         assertEquals(leaves.layer, clear.layer)
+        assertEquals(.80f, leaves.defaultScale)
         assertNotEquals(leaves.drawableResId, clear.drawableResId)
     }
 

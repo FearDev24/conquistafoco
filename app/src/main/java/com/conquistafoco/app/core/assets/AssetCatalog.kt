@@ -16,7 +16,7 @@ enum class AssetLayer { SKY, DISTANT_VEGETATION, WALL, GROUND, PROP_BACK, MASCOT
 enum class AssetStatus { PLANNED, ASSET_AVAILABLE, INTEGRATED, SCALE_VALIDATED, VISUALLY_VALIDATED, READY }
 
 enum class DecorationCategory {
-    WALL_COVERING, SHELF_PLANT, FLOWER, BUSH, POT, STATUE, ORNAMENT,
+    WALL_COVERING, SHELF, SHELF_PLANT, FLOWER, BUSH, POT, STATUE, ORNAMENT,
 }
 
 data class VisualAsset(
@@ -81,8 +81,8 @@ object ProductionAssetCatalog : AssetCatalog {
 
     override fun interactiveProp(type: InteractivePropType, variantId: String): VisualAsset = when (type to variantId) {
         InteractivePropType.BED to "garden" -> VisualAsset("prop.bed.garden", "Cama da Capi", R.drawable.prop_bed_garden, .55f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.VISUALLY_VALIDATED, tags = setOf("bed", "focus"))
-        InteractivePropType.POND to "clear" -> VisualAsset("prop.pond.clear", "Lago sem folhas", R.drawable.prop_pond_clear, .72f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.VISUALLY_VALIDATED, tags = setOf("pond", "occupied"))
-        InteractivePropType.POND to "leaves" -> VisualAsset("prop.pond.leaves", "Lago com folhas", R.drawable.prop_pond_leaves, .72f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.VISUALLY_VALIDATED, tags = setOf("pond", "empty"))
+        InteractivePropType.POND to "clear" -> VisualAsset("prop.pond.clear", "Lago sem folhas", R.drawable.prop_pond_clear, .80f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.SCALE_VALIDATED, tags = setOf("pond", "occupied"))
+        InteractivePropType.POND to "leaves" -> VisualAsset("prop.pond.leaves", "Lago com folhas", R.drawable.prop_pond_leaves, .80f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.SCALE_VALIDATED, tags = setOf("pond", "empty"))
         InteractivePropType.BED to "basic" -> interactiveProp(type, "garden")
         InteractivePropType.POND to "basic" -> interactiveProp(type, "leaves")
         else -> VisualAsset("prop.${type.name.lowercase()}.$variantId", type.name)

@@ -1,0 +1,22 @@
+package com.conquistafoco.app.feature.diorama
+
+import com.conquistafoco.app.core.assets.DecorationCategory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DioramaSceneTest {
+    @Test fun `wall exposes shelf anchors across two rows`() {
+        val wallSlots = InitialDioramaScene.slots.filter { it.id.startsWith("WALL_SHELF_") }
+
+        assertEquals(8, wallSlots.size)
+        assertEquals(setOf(.25f, .39f), wallSlots.map { it.position.y }.toSet())
+        assertTrue(wallSlots.all { it.position.x in 0f..1f })
+        assertTrue(wallSlots.all { it.acceptedCategories == setOf(DecorationCategory.SHELF) })
+    }
+
+    @Test fun `interactive props use the ground baseline`() {
+        assertTrue(DioramaLayout.GROUND_BASELINE > DioramaLayout.POND_MASCOT_BASELINE)
+        assertTrue(DioramaLayout.GROUND_BASELINE > DioramaLayout.BED_MASCOT_BASELINE)
+    }
+}
