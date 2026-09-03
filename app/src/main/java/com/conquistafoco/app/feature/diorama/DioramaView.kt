@@ -150,13 +150,13 @@ fun DioramaView(
             bedImage?.let { image ->
                 val width = size.width * bedAsset.defaultScale
                 val height = width * image.height / image.width
-                val top = DioramaLayout.topFromBaseline(size.height * DioramaLayout.GROUND_BASELINE, height)
+                val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
                 drawImage(image, dstOffset = IntOffset((scene.bedAnchor.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             pondImage?.let { image ->
                 val width = size.width * pondAsset.defaultScale
                 val height = width * image.height / image.width
-                val top = DioramaLayout.topFromBaseline(size.height * DioramaLayout.GROUND_BASELINE, height)
+                val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             mascotImage?.let { fallbackImage ->

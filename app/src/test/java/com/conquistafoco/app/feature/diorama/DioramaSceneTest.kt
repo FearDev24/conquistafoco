@@ -15,9 +15,10 @@ class DioramaSceneTest {
         assertTrue(wallSlots.all { it.acceptedCategories == setOf(DecorationCategory.SHELF) })
     }
 
-    @Test fun `interactive props use the ground baseline`() {
-        assertEquals(DioramaLayout.GROUND_BASELINE, DioramaLayout.IDLE_MASCOT_BASELINE)
-        assertTrue(DioramaLayout.POND_MASCOT_BASELINE < DioramaLayout.GROUND_BASELINE)
-        assertTrue(DioramaLayout.BED_MASCOT_BASELINE < DioramaLayout.GROUND_BASELINE)
+    @Test fun `interactive props use a center anchor`() {
+        assertEquals(.855f, DioramaLayout.PROP_CENTER_Y)
+        assertTrue(DioramaLayout.POND_MASCOT_BASELINE > DioramaLayout.PROP_CENTER_Y)
+        assertTrue(DioramaLayout.BED_MASCOT_BASELINE > DioramaLayout.PROP_CENTER_Y)
+        assertEquals(40f, DioramaLayout.topFromCenter(50f, 20f))
     }
 }

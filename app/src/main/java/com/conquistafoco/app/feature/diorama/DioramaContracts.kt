@@ -28,12 +28,11 @@ object DioramaCamera {
 
 object DioramaLayout {
     const val MASCOT_REFERENCE_HEIGHT_PX = 251f
-    // Linha de apoio indicada na composição visual do jardim.
-    const val GROUND_BASELINE = .855f
-    // Ao interagir, a base da Capi recua para dentro do objeto, preservando a profundidade.
-    const val BED_MASCOT_BASELINE = GROUND_BASELINE - .04f
-    const val POND_MASCOT_BASELINE = GROUND_BASELINE - .04f
-    const val IDLE_MASCOT_BASELINE = GROUND_BASELINE
+    // Lago e cama usam o centro visual como âncora; pontas transparentes não alteram a posição.
+    const val PROP_CENTER_Y = .855f
+    const val BED_MASCOT_BASELINE = .905f
+    const val POND_MASCOT_BASELINE = .905f
+    const val IDLE_MASCOT_BASELINE = .855f
 
     fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
         maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())
@@ -41,6 +40,8 @@ object DioramaLayout {
     fun spriteScale(viewportHeight: Float): Float = viewportHeight * .13f / MASCOT_REFERENCE_HEIGHT_PX
 
     fun topFromBaseline(baselineY: Float, renderedHeight: Float): Float = baselineY - renderedHeight
+
+    fun topFromCenter(centerY: Float, renderedHeight: Float): Float = centerY - renderedHeight / 2f
 }
 
 val InitialDioramaScene = DioramaSceneDefinition(
