@@ -36,10 +36,14 @@ Os PNGs recortados para runtime ficam em `app/src/main/res/drawable-nodpi`.
 
 ## Animações extraídas de vídeo
 
-- Fontes: `cap dormindo.mp4` e `capi mergulhando.mp4`.
+- Fontes: `capidle.mp4`, `cap dormindo.mp4` e `capi mergulhando.mp4`.
 - Extração reproduzível: `tools/extract_capi_frames.py`.
 - Saída: `art/animation/capiwalksleep/`, com PNGs transparentes individuais, sheets 4×N e `animation.json`.
-- Reprodução no app: 6 FPS, alinhamento `bottomCenter` e escala comum.
+- Reprodução no app: 4 FPS na espera e flutuação, 6 FPS nos demais movimentos,
+  alinhamento `bottomCenter` e escala normalizada por família de vídeo.
+- Fluxo ocioso: 40 frames esperando, piscando, sentando, bebendo e voltando em loop.
 - Fluxo cama: 12 frames andando → 12 deitando → 12 dormindo em loop.
 - Fluxo lago: 12 frames andando → 10 entrando na água → 16 boiando/piscando em loop.
 - O intervalo totalmente submerso do vídeo de mergulho foi deliberadamente descartado.
+- Não há troca para imagem estática nem deslocamento vertical procedural: todo movimento
+  visual da Capi no diorama vem dos frames extraídos dos vídeos.

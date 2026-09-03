@@ -2,7 +2,6 @@ package com.conquistafoco.app.feature.diorama
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,15 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.res.imageResource
@@ -35,16 +31,11 @@ import com.conquistafoco.app.R
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 @Composable
 fun DioramaView(
@@ -59,10 +50,7 @@ fun DioramaView(
     var viewportHeight by remember { mutableFloatStateOf(1f) }
     val scene = InitialDioramaScene
     val backdrop = ImageBitmap.imageResource(R.drawable.diorama_base_v1)
-    var reaction by remember { androidx.compose.runtime.mutableStateOf<MascotState?>(null) }
-    val timeline = remember(mascotState, focusMode, reaction) {
-        CapiAnimation.timeline(reaction ?: mascotState, if (reaction == null) focusMode else null)
-    }
+    val timeline = remember(mascotState, focusMode) { CapiAnimation.timeline(mascotState, focusMode) }
     val frame by produceState(initialValue = timeline.first(), timeline) {
         var index = 0
         while (isActive) {
@@ -73,6 +61,7 @@ fun DioramaView(
     }
     val mascotImage = assetCatalog.mascot(frame.state).drawableResId?.let { ImageBitmap.imageResource(it) }
     val spriteSheet = when (frame.state) {
+        MascotState.IDLE -> ImageBitmap.imageResource(R.drawable.capi_idle_sheet)
         MascotState.WALK -> ImageBitmap.imageResource(
             if (focusMode == "pond") R.drawable.capi_pond_walk_sheet else R.drawable.capi_walk_sheet,
         )
@@ -83,15 +72,20 @@ fun DioramaView(
         else -> null
     }
     val spriteFrameCount = when (frame.state) {
+        MascotState.IDLE -> 40
         MascotState.ENTER_POND -> 10
         MascotState.SWIM_LOOP -> 16
         else -> 12
     }
-    val spriteFrameIndex by produceState(initialValue = 0, frame.state) {
+    val spriteFrameMillis = when (frame.state) {
+        MascotState.IDLE, MascotState.SWIM_LOOP -> 250L
+        else -> 167L
+    }
+    val spriteFrameIndex by produceState(initialValue = 0, frame.state, spriteFrameCount) {
         var index = 0
         while (isActive) {
             value = index
-            delay(167)
+            delay(spriteFrameMillis)
             index = (index + 1) % spriteFrameCount
         }
     }
@@ -99,21 +93,11 @@ fun DioramaView(
     val pondImage = assetCatalog.interactiveProp(InteractivePropType.POND, "basic").drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, backdrop.width, backdrop.height)
     val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .10f
-    val animatedXOffset by animateFloatAsState(frame.xOffset, tween(700, easing = FastOutSlowInEasing), label = "capi walk")
-    val infiniteTransition = rememberInfiniteTransition(label = "capi life")
-    val breathe by infiniteTransition.animateFloat(
-        initialValue = .985f,
-        targetValue = 1.015f,
-        animationSpec = infiniteRepeatable(tween(1_100), RepeatMode.Reverse),
-        label = "capi breathe",
+    val animatedXOffset by animateFloatAsState(
+        frame.xOffset,
+        tween(frame.durationMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), easing = LinearEasing),
+        label = "capi grounded walk",
     )
-    val bob by infiniteTransition.animateFloat(
-        initialValue = -2f,
-        targetValue = 2f,
-        animationSpec = infiniteRepeatable(tween(650), RepeatMode.Reverse),
-        label = "capi bob",
-    )
-    val scope = rememberCoroutineScope()
     LaunchedEffect(capiX, animatedXOffset, viewportWidth, viewportHeight) {
         if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
     }
@@ -129,18 +113,6 @@ fun DioramaView(
                     detectDragGestures { change, dragAmount ->
                         change.consume()
                         cameraX = DioramaCamera.clampX(cameraX - dragAmount.x, worldWidth, viewportWidth)
-                    }
-                }
-                .pointerInput(focusMode) {
-                    detectTapGestures { tap ->
-                        val capiScreenX = (capiX + animatedXOffset) * worldWidth - cameraX
-                        if (focusMode == null && kotlin.math.abs(tap.x - capiScreenX) < size.width * .16f) {
-                            scope.launch {
-                                reaction = MascotState.HAPPY
-                                delay(1_200)
-                                reaction = null
-                            }
-                        }
                     }
                 },
         ) {
@@ -169,8 +141,16 @@ fun DioramaView(
                 val sheetRows = (spriteFrameCount + 3) / 4
                 val sourceWidth = if (usesSheet) image.width / 4 else image.width
                 val sourceHeight = if (usesSheet) image.height / sheetRows else image.height
-                val referenceHeight = if (usesSheet) (sourceHeight - 28).toFloat() else DioramaLayout.MASCOT_REFERENCE_HEIGHT_PX
-                val spriteScale = size.height * .13f / referenceHeight * breathe
+                val referenceHeight = if (usesSheet) {
+                    when (frame.state) {
+                        MascotState.IDLE -> 577f
+                        MascotState.WALK -> if (focusMode == "pond") 478f else 452f
+                        MascotState.LIE_DOWN, MascotState.SLEEP_LOOP -> 452f
+                        MascotState.ENTER_POND, MascotState.SWIM_LOOP -> 478f
+                        else -> (sourceHeight - 28).toFloat()
+                    }
+                } else DioramaLayout.MASCOT_REFERENCE_HEIGHT_PX
+                val spriteScale = size.height * .13f / referenceHeight
                 val width = sourceWidth * spriteScale
                 val height = sourceHeight * spriteScale
                 val baselineY = when (focusMode) {
@@ -179,12 +159,7 @@ fun DioramaView(
                     else -> size.height * .80f
                 }
                 val centerX = (capiX + animatedXOffset) * world - cameraX
-                drawOval(
-                    color = Color.Black.copy(alpha = .16f),
-                    topLeft = Offset(centerX - width * .34f, baselineY - height * .05f),
-                    size = androidx.compose.ui.geometry.Size(width * .68f, height * .12f),
-                )
-                val top = DioramaLayout.topFromBaseline(baselineY, height) + bob
+                val top = DioramaLayout.topFromBaseline(baselineY, height)
                 if (usesSheet) {
                     drawImage(
                         image = image,

@@ -1,7 +1,10 @@
-"""Extract normalized transparent Capi animation frames from capiwalksleep.mp4."""
+"""Extract normalized transparent Capi animation frames from the source videos."""
 
 from pathlib import Path
+from io import BytesIO
 import json
+import os
+import time
 
 import cv2
 import numpy as np
@@ -11,23 +14,37 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "art" / "animation" / "capiwalksleep"
 SEGMENTS = {
-    "walk": ("cap dormindo.mp4", np.linspace(0.0, 2.0, 12, endpoint=False)),
-    "lie_down": ("cap dormindo.mp4", np.linspace(4.35, 6.35, 12, endpoint=True)),
-    "sleep_loop": ("cap dormindo.mp4", np.linspace(6.55, 9.80, 12, endpoint=True)),
-    "pond_walk": ("capi mergulhando.mp4", np.linspace(0.0, 2.0, 12, endpoint=False)),
+    "idle": ("capidle.mp4", np.linspace(0.0, 9.75, 40, endpoint=True), "light", 4),
+    "walk": ("cap dormindo.mp4", np.linspace(0.0, 2.0, 12, endpoint=False), "green", 6),
+    "lie_down": ("cap dormindo.mp4", np.linspace(4.35, 6.35, 12, endpoint=True), "green", 6),
+    "sleep_loop": ("cap dormindo.mp4", np.linspace(6.55, 9.80, 12, endpoint=True), "green", 6),
+    "pond_walk": ("capi mergulhando.mp4", np.linspace(0.0, 2.0, 12, endpoint=False), "green", 6),
     # Stop before the fully submerged frames around 5.6s.
-    "enter_pond": ("capi mergulhando.mp4", np.linspace(4.35, 5.25, 10, endpoint=True)),
+    "enter_pond": ("capi mergulhando.mp4", np.linspace(4.35, 5.25, 10, endpoint=True), "green", 6),
     # Starts after she resurfaces and includes a complete blink cycle.
-    "float_loop": ("capi mergulhando.mp4", np.linspace(6.05, 9.80, 16, endpoint=True)),
+    "float_loop": ("capi mergulhando.mp4", np.linspace(6.05, 9.80, 16, endpoint=True), "green", 4),
 }
 
 
-def transparent_frame(frame_bgr: np.ndarray) -> Image.Image:
+def transparent_frame(frame_bgr: np.ndarray, background: str) -> Image.Image:
     rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-    red, green, blue = [rgb[:, :, channel].astype(np.int16) for channel in range(3)]
-    green_score = green - np.maximum(red, blue)
-    alpha = np.clip((58 - green_score) * 8.5, 0, 255).astype(np.uint8)
-    alpha[(green > 75) & (green_score > 58)] = 0
+    if background == "green":
+        red, green, blue = [rgb[:, :, channel].astype(np.int16) for channel in range(3)]
+        green_score = green - np.maximum(red, blue)
+        alpha = np.clip((58 - green_score) * 8.5, 0, 255).astype(np.uint8)
+        alpha[(green > 75) & (green_score > 58)] = 0
+    else:
+        border = np.concatenate((rgb[:30].reshape(-1, 3), rgb[-30:].reshape(-1, 3)), axis=0)
+        background_color = np.median(border, axis=0)
+        distance = np.linalg.norm(rgb.astype(np.float32) - background_color, axis=2)
+        alpha = np.clip((distance - 12) * 12, 0, 255).astype(np.uint8)
+        color_spread = rgb.max(axis=2).astype(np.int16) - rgb.min(axis=2).astype(np.int16)
+        pale_ground_shadow = (
+            (np.indices(alpha.shape)[0] > 470)
+            & (color_spread < 22)
+            & (rgb.mean(axis=2) > 150)
+        )
+        alpha[pale_ground_shadow] = 0
     binary = (alpha > 48).astype(np.uint8)
     count, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
     if count <= 1:
@@ -38,12 +55,12 @@ def transparent_frame(frame_bgr: np.ndarray) -> Image.Image:
     return Image.fromarray(rgba, "RGBA")
 
 
-def read_at(capture: cv2.VideoCapture, seconds: float) -> Image.Image:
+def read_at(capture: cv2.VideoCapture, seconds: float, background: str) -> Image.Image:
     capture.set(cv2.CAP_PROP_POS_MSEC, float(seconds) * 1000)
     ok, frame = capture.read()
     if not ok:
         raise RuntimeError(f"Could not read frame at {seconds:.3f}s")
-    return transparent_frame(frame)
+    return transparent_frame(frame, background)
 
 
 def alpha_bbox(image: Image.Image) -> tuple[int, int, int, int]:
@@ -73,14 +90,30 @@ def sprite_sheet(frames: list[Image.Image], columns: int = 4) -> Image.Image:
     return sheet
 
 
+def save_png(image: Image.Image, target: Path) -> None:
+    """Write via an atomic replace to avoid Windows sync/indexer file locks."""
+    encoded = BytesIO()
+    image.save(encoded, format="PNG", optimize=True)
+    temporary = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    temporary.write_bytes(encoded.getvalue())
+    for attempt in range(5):
+        try:
+            temporary.replace(target)
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(0.1 * (attempt + 1))
+
+
 def main() -> None:
     captures: dict[str, cv2.VideoCapture] = {}
     raw = {}
-    for name, (source, times) in SEGMENTS.items():
+    for name, (source, times, background, frame_rate) in SEGMENTS.items():
         capture = captures.setdefault(source, cv2.VideoCapture(str(ROOT / source)))
         if not capture.isOpened():
             raise RuntimeError(f"Could not open {source}")
-        raw[name] = [read_at(capture, time) for time in times]
+        raw[name] = [read_at(capture, time, background) for time in times]
     for capture in captures.values():
         capture.release()
 
@@ -95,24 +128,24 @@ def main() -> None:
     metadata = {
         "sources": sorted(captures),
         "sourceFps": 24,
-        "frameRate": 6,
         "anchor": "bottomCenter",
         "frameSize": frame_size,
         "animations": {},
     }
 
-    for name, (source, times) in SEGMENTS.items():
+    for name, (source, times, background, frame_rate) in SEGMENTS.items():
         directory = OUTPUT / name
         directory.mkdir(parents=True, exist_ok=True)
         frames = prepared[name]
         files = []
         for index, frame in enumerate(frames):
             filename = f"{name}_{index:02d}.png"
-            frame.save(directory / filename, optimize=True)
+            save_png(frame, directory / filename)
             files.append(f"{name}/{filename}")
-        sprite_sheet(frames).save(OUTPUT / f"{name}_sheet.png", optimize=True)
+        save_png(sprite_sheet(frames), OUTPUT / f"{name}_sheet.png")
         metadata["animations"][name] = {
             "source": source,
+            "frameRate": frame_rate,
             "frames": files,
             "frameCount": len(files),
             "frameWidth": frames[0].width,

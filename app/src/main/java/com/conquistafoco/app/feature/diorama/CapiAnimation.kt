@@ -24,12 +24,7 @@ object CapiAnimation {
             CapiAnimationFrame(MascotState.HAPPY, 700),
             CapiAnimationFrame(MascotState.IDLE, 900),
         )
-        target == MascotState.IDLE -> listOf(
-            CapiAnimationFrame(MascotState.IDLE, 2_200),
-            CapiAnimationFrame(MascotState.WALK, 2_000, .045f),
-            CapiAnimationFrame(MascotState.SIT, 1_500, .045f),
-            CapiAnimationFrame(MascotState.WALK, 2_000),
-        )
+        target == MascotState.IDLE -> listOf(CapiAnimationFrame(MascotState.IDLE, 86_400_000))
         else -> listOf(CapiAnimationFrame(target, 1_200))
     }
 }

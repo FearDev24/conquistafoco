@@ -1,18 +1,110 @@
 {
   "sources": [
     "cap dormindo.mp4",
-    "capi mergulhando.mp4"
+    "capi mergulhando.mp4",
+    "capidle.mp4"
   ],
   "sourceFps": 24,
-  "frameRate": 6,
   "anchor": "bottomCenter",
   "frameSize": [
     596,
-    506
+    604
   ],
   "animations": {
+    "idle": {
+      "source": "capidle.mp4",
+      "frameRate": 4,
+      "frames": [
+        "idle/idle_00.png",
+        "idle/idle_01.png",
+        "idle/idle_02.png",
+        "idle/idle_03.png",
+        "idle/idle_04.png",
+        "idle/idle_05.png",
+        "idle/idle_06.png",
+        "idle/idle_07.png",
+        "idle/idle_08.png",
+        "idle/idle_09.png",
+        "idle/idle_10.png",
+        "idle/idle_11.png",
+        "idle/idle_12.png",
+        "idle/idle_13.png",
+        "idle/idle_14.png",
+        "idle/idle_15.png",
+        "idle/idle_16.png",
+        "idle/idle_17.png",
+        "idle/idle_18.png",
+        "idle/idle_19.png",
+        "idle/idle_20.png",
+        "idle/idle_21.png",
+        "idle/idle_22.png",
+        "idle/idle_23.png",
+        "idle/idle_24.png",
+        "idle/idle_25.png",
+        "idle/idle_26.png",
+        "idle/idle_27.png",
+        "idle/idle_28.png",
+        "idle/idle_29.png",
+        "idle/idle_30.png",
+        "idle/idle_31.png",
+        "idle/idle_32.png",
+        "idle/idle_33.png",
+        "idle/idle_34.png",
+        "idle/idle_35.png",
+        "idle/idle_36.png",
+        "idle/idle_37.png",
+        "idle/idle_38.png",
+        "idle/idle_39.png"
+      ],
+      "frameCount": 40,
+      "frameWidth": 596,
+      "frameHeight": 604,
+      "timesSeconds": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.25,
+        3.5,
+        3.75,
+        4.0,
+        4.25,
+        4.5,
+        4.75,
+        5.0,
+        5.25,
+        5.5,
+        5.75,
+        6.0,
+        6.25,
+        6.5,
+        6.75,
+        7.0,
+        7.25,
+        7.5,
+        7.75,
+        8.0,
+        8.25,
+        8.5,
+        8.75,
+        9.0,
+        9.25,
+        9.5,
+        9.75
+      ]
+    },
     "walk": {
       "source": "cap dormindo.mp4",
+      "frameRate": 6,
       "frames": [
         "walk/walk_00.png",
         "walk/walk_01.png",
@@ -29,7 +121,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 506,
+      "frameHeight": 604,
       "timesSeconds": [
         0.0,
         0.167,
@@ -47,6 +139,7 @@
     },
     "lie_down": {
       "source": "cap dormindo.mp4",
+      "frameRate": 6,
       "frames": [
         "lie_down/lie_down_00.png",
         "lie_down/lie_down_01.png",
@@ -63,7 +156,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 506,
+      "frameHeight": 604,
       "timesSeconds": [
         4.35,
         4.532,
@@ -81,6 +174,7 @@
     },
     "sleep_loop": {
       "source": "cap dormindo.mp4",
+      "frameRate": 6,
       "frames": [
         "sleep_loop/sleep_loop_00.png",
         "sleep_loop/sleep_loop_01.png",
@@ -97,7 +191,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 506,
+      "frameHeight": 604,
       "timesSeconds": [
         6.55,
         6.845,
@@ -115,6 +209,7 @@
     },
     "pond_walk": {
       "source": "capi mergulhando.mp4",
+      "frameRate": 6,
       "frames": [
         "pond_walk/pond_walk_00.png",
         "pond_walk/pond_walk_01.png",
@@ -131,7 +226,7 @@
       ],
       "frameCount": 12,
       "frameWidth": 596,
-      "frameHeight": 506,
+      "frameHeight": 604,
       "timesSeconds": [
         0.0,
         0.167,
@@ -149,6 +244,7 @@
     },
     "enter_pond": {
       "source": "capi mergulhando.mp4",
+      "frameRate": 6,
       "frames": [
         "enter_pond/enter_pond_00.png",
         "enter_pond/enter_pond_01.png",
@@ -163,7 +259,7 @@
       ],
       "frameCount": 10,
       "frameWidth": 596,
-      "frameHeight": 506,
+      "frameHeight": 604,
       "timesSeconds": [
         4.35,
         4.45,
@@ -179,6 +275,7 @@
     },
     "float_loop": {
       "source": "capi mergulhando.mp4",
+      "frameRate": 4,
       "frames": [
         "float_loop/float_loop_00.png",
         "float_loop/float_loop_01.png",
@@ -199,7 +296,7 @@
       ],
       "frameCount": 16,
       "frameWidth": 596,
-      "frameHeight": 506,
+      "frameHeight": 604,
       "timesSeconds": [
         6.05,
         6.3,

@@ -2,15 +2,12 @@ package com.conquistafoco.app.feature.diorama
 
 import com.conquistafoco.app.core.assets.MascotState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CapiAnimationTest {
-    @Test fun `idle loop walks and rests`() {
+    @Test fun `idle remains on video driven idle state`() {
         val states = CapiAnimation.timeline(MascotState.IDLE, null).map { it.state }
-        assertTrue(MascotState.WALK in states)
-        assertTrue(MascotState.SIT in states)
-        assertEquals(MascotState.IDLE, states.first())
+        assertEquals(listOf(MascotState.IDLE), states)
     }
 
     @Test fun `pond focus approaches enters and then keeps floating`() {
