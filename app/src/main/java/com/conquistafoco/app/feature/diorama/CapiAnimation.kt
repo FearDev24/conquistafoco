@@ -17,7 +17,7 @@ object CapiAnimation {
     const val POND_WALK_START_OFFSET = -.18f
     const val POND_EDGE_OFFSET = -.10f
     const val BED_WALK_START_OFFSET = .18f
-    const val BED_EDGE_OFFSET = .05f
+    const val BED_CENTER_OFFSET = 0f
     const val POND_ENTRY_CLEAR_FRAME = 4
 
     fun pondVariant(state: MascotState, spriteFrame: Int = 0): String = when {
@@ -35,9 +35,9 @@ object CapiAnimation {
         )
         focusMode == "bed" -> listOf(
             CapiAnimationFrame(MascotState.WALK, APPROACH_LEAD_IN_MILLIS, BED_WALK_START_OFFSET, facingLeft = true, snapPosition = true),
-            CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, BED_EDGE_OFFSET, facingLeft = true),
-            CapiAnimationFrame(MascotState.LIE_DOWN, 2_000, facingLeft = true, movementDurationMillis = 500),
-            CapiAnimationFrame(MascotState.SLEEP_LOOP, 86_400_000, facingLeft = true),
+            CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, BED_CENTER_OFFSET, facingLeft = true),
+            CapiAnimationFrame(MascotState.LIE_DOWN, 2_000, BED_CENTER_OFFSET, facingLeft = true),
+            CapiAnimationFrame(MascotState.SLEEP_LOOP, 86_400_000, BED_CENTER_OFFSET, facingLeft = true),
         )
         target == MascotState.HAPPY -> listOf(
             CapiAnimationFrame(MascotState.HAPPY, 700),

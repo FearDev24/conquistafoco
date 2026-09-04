@@ -40,10 +40,11 @@ class CapiAnimationTest {
         val states = timeline.map { it.state }
         assertEquals(listOf(MascotState.WALK, MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
         assertEquals(CapiAnimation.BED_WALK_START_OFFSET, timeline[0].xOffset)
-        assertEquals(CapiAnimation.BED_EDGE_OFFSET, timeline[1].xOffset)
+        assertEquals(CapiAnimation.BED_CENTER_OFFSET, timeline[1].xOffset)
         assertEquals(true, timeline.all { it.facingLeft })
         assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
-        assertEquals(500, timeline[2].movementDurationMillis)
+        assertEquals(listOf(0f, 0f, 0f), timeline.drop(1).map { it.xOffset })
+        assertEquals(null, timeline[2].movementDurationMillis)
     }
 
     @Test fun `pond removes leaves exactly while Capi enters or occupies it`() {
