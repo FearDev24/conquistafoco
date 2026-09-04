@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,12 +90,11 @@ fun DioramaView(
         MascotState.IDLE, MascotState.SWIM_LOOP -> 250L
         else -> 167L
     }
-    val spriteFrameIndex by produceState(initialValue = 0, frame.state, spriteFrameCount) {
-        var index = 0
+    var spriteFrameIndex by remember(frame.state, spriteFrameCount) { mutableIntStateOf(0) }
+    LaunchedEffect(frame.state, spriteFrameCount, spriteFrameMillis) {
         while (isActive) {
-            value = index
             delay(spriteFrameMillis)
-            index = (index + 1) % spriteFrameCount
+            spriteFrameIndex = (spriteFrameIndex + 1) % spriteFrameCount
         }
     }
     val bedAsset = assetCatalog.interactiveProp(InteractivePropType.BED, "garden")
