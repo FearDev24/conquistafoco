@@ -30,14 +30,14 @@ object CapiAnimation {
         focusMode == "pond" -> listOf(
             CapiAnimationFrame(MascotState.WALK, APPROACH_LEAD_IN_MILLIS, POND_WALK_START_OFFSET, snapPosition = true),
             CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, POND_EDGE_OFFSET),
-            CapiAnimationFrame(MascotState.ENTER_POND, 3_006, movementDurationMillis = 1_000),
-            CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000, snapPosition = true),
+            CapiAnimationFrame(MascotState.ENTER_POND, 3_006, facingLeft = false, movementDurationMillis = 1_000),
+            CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000, facingLeft = false, snapPosition = true),
         )
         focusMode == "bed" -> listOf(
             CapiAnimationFrame(MascotState.WALK, APPROACH_LEAD_IN_MILLIS, BED_WALK_START_OFFSET, facingLeft = true, snapPosition = true),
             CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, BED_EDGE_OFFSET, facingLeft = true),
-            CapiAnimationFrame(MascotState.LIE_DOWN, 2_000, movementDurationMillis = 500),
-            CapiAnimationFrame(MascotState.SLEEP_LOOP, 86_400_000),
+            CapiAnimationFrame(MascotState.LIE_DOWN, 2_000, facingLeft = true, movementDurationMillis = 500),
+            CapiAnimationFrame(MascotState.SLEEP_LOOP, 86_400_000, facingLeft = true),
         )
         target == MascotState.HAPPY -> listOf(
             CapiAnimationFrame(MascotState.HAPPY, 700),

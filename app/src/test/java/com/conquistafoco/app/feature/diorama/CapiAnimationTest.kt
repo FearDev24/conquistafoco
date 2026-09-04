@@ -25,6 +25,7 @@ class CapiAnimationTest {
         assertEquals(false, timeline[2].snapPosition)
         assertEquals(1_000, timeline[2].movementDurationMillis)
         assertEquals(true, timeline[3].snapPosition)
+        assertEquals(listOf(false, false, false, false), timeline.map { it.facingLeft })
     }
 
     @Test fun `idle roaming never crosses the pond`() {
@@ -40,7 +41,7 @@ class CapiAnimationTest {
         assertEquals(listOf(MascotState.WALK, MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
         assertEquals(CapiAnimation.BED_WALK_START_OFFSET, timeline[0].xOffset)
         assertEquals(CapiAnimation.BED_EDGE_OFFSET, timeline[1].xOffset)
-        assertEquals(true, timeline.take(2).all { it.facingLeft })
+        assertEquals(true, timeline.all { it.facingLeft })
         assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
         assertEquals(500, timeline[2].movementDurationMillis)
     }
