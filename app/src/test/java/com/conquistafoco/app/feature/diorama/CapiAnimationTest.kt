@@ -15,10 +15,12 @@ class CapiAnimationTest {
     @Test fun `pond focus approaches enters and then keeps floating`() {
         val timeline = CapiAnimation.timeline(MascotState.SWIM_LOOP, "pond")
         val states = timeline.map { it.state }
-        assertEquals(listOf(MascotState.IDLE, MascotState.WALK, MascotState.ENTER_POND, MascotState.SWIM_LOOP), states)
-        assertEquals(CapiAnimation.POND_WAIT_OFFSET, timeline.first().xOffset)
+        assertEquals(listOf(MascotState.WALK, MascotState.WALK, MascotState.ENTER_POND, MascotState.SWIM_LOOP), states)
+        assertEquals(CapiAnimation.POND_WALK_START_OFFSET, timeline.first().xOffset)
+        assertEquals(2_000L, timeline.first().durationMillis)
         assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[1].xOffset)
         assertEquals(0f, timeline[2].xOffset)
+        assertEquals(true, timeline.first().snapPosition)
         assertEquals(true, timeline[2].snapPosition)
         assertEquals(true, timeline[3].snapPosition)
     }
@@ -37,9 +39,17 @@ class CapiAnimationTest {
 
     @Test fun `pond removes leaves exactly while Capi enters or occupies it`() {
         assertEquals("leaves", CapiAnimation.pondVariant(MascotState.WALK))
-        assertEquals("clear", CapiAnimation.pondVariant(MascotState.ENTER_POND))
+        assertEquals("leaves", CapiAnimation.pondVariant(MascotState.ENTER_POND, 0))
+        assertEquals("leaves", CapiAnimation.pondVariant(MascotState.ENTER_POND, 3))
+        assertEquals("clear", CapiAnimation.pondVariant(MascotState.ENTER_POND, 4))
         assertEquals("clear", CapiAnimation.pondVariant(MascotState.SWIM_LOOP))
         assertEquals("clear", CapiAnimation.pondVariant(MascotState.EXIT_POND))
         assertEquals("leaves", CapiAnimation.pondVariant(MascotState.IDLE))
+    }
+
+    @Test fun `pond entry anchor moves from edge to center with sprite frames`() {
+        assertEquals(CapiAnimation.POND_ENTRY_ANCHOR_OFFSET, CapiAnimation.entryAnchorOffset(MascotState.ENTER_POND, 0), .0001f)
+        assertEquals(0f, CapiAnimation.entryAnchorOffset(MascotState.ENTER_POND, 10), .0001f)
+        assertEquals(0f, CapiAnimation.entryAnchorOffset(MascotState.WALK, 0), .0001f)
     }
 }

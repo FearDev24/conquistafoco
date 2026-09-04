@@ -99,7 +99,7 @@ fun DioramaView(
     }
     val bedAsset = assetCatalog.interactiveProp(InteractivePropType.BED, "garden")
     val bedImage = bedAsset.drawableResId?.let { ImageBitmap.imageResource(it) }
-    val pondAsset = assetCatalog.interactiveProp(InteractivePropType.POND, CapiAnimation.pondVariant(frame.state))
+    val pondAsset = assetCatalog.interactiveProp(InteractivePropType.POND, CapiAnimation.pondVariant(frame.state, spriteFrameIndex))
     val pondImage = pondAsset.drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, skyImage.width, skyImage.height)
     val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .10f
@@ -190,7 +190,8 @@ fun DioramaView(
                         size.height * DioramaLayout.BED_MASCOT_BASELINE
                     else -> size.height * DioramaLayout.IDLE_MASCOT_BASELINE
                 }
-                val centerX = (capiX + animatedXOffset) * world - cameraX
+                val entryAnchorOffset = CapiAnimation.entryAnchorOffset(frame.state, spriteFrameIndex)
+                val centerX = (capiX + animatedXOffset + entryAnchorOffset) * world - cameraX
                 val top = DioramaLayout.topFromBaseline(baselineY, height)
                 withTransform({
                     if (frame.facingLeft) {
