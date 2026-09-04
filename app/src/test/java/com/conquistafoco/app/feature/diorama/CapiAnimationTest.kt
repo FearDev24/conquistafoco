@@ -17,8 +17,9 @@ class CapiAnimationTest {
         val states = timeline.map { it.state }
         assertEquals(listOf(MascotState.WALK, MascotState.WALK, MascotState.ENTER_POND, MascotState.SWIM_LOOP), states)
         assertEquals(CapiAnimation.POND_WALK_START_OFFSET, timeline.first().xOffset)
-        assertEquals(2_000L, timeline.first().durationMillis)
+        assertEquals(CapiAnimation.APPROACH_LEAD_IN_MILLIS, timeline.first().durationMillis)
         assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[1].xOffset)
+        assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
         assertEquals(0f, timeline[2].xOffset)
         assertEquals(true, timeline.first().snapPosition)
         assertEquals(false, timeline[2].snapPosition)
@@ -36,8 +37,12 @@ class CapiAnimationTest {
     @Test fun `bed focus approaches lies down and then sleeps`() {
         val timeline = CapiAnimation.timeline(MascotState.SLEEP_LOOP, "bed")
         val states = timeline.map { it.state }
-        assertEquals(listOf(MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
-        assertEquals(500, timeline[1].movementDurationMillis)
+        assertEquals(listOf(MascotState.WALK, MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
+        assertEquals(CapiAnimation.BED_WALK_START_OFFSET, timeline[0].xOffset)
+        assertEquals(CapiAnimation.BED_EDGE_OFFSET, timeline[1].xOffset)
+        assertEquals(true, timeline.take(2).all { it.facingLeft })
+        assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
+        assertEquals(500, timeline[2].movementDurationMillis)
     }
 
     @Test fun `pond removes leaves exactly while Capi enters or occupies it`() {

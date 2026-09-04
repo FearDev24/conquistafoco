@@ -12,8 +12,12 @@ data class CapiAnimationFrame(
 )
 
 object CapiAnimation {
-    const val POND_WALK_START_OFFSET = -.11f
+    const val APPROACH_LEAD_IN_MILLIS = 250L
+    const val APPROACH_WALK_MILLIS = 5_000L
+    const val POND_WALK_START_OFFSET = -.18f
     const val POND_EDGE_OFFSET = -.10f
+    const val BED_WALK_START_OFFSET = .18f
+    const val BED_EDGE_OFFSET = .05f
     const val POND_ENTRY_CLEAR_FRAME = 4
 
     fun pondVariant(state: MascotState, spriteFrame: Int = 0): String = when {
@@ -24,13 +28,14 @@ object CapiAnimation {
 
     fun timeline(target: MascotState, focusMode: String?): List<CapiAnimationFrame> = when {
         focusMode == "pond" -> listOf(
-            CapiAnimationFrame(MascotState.WALK, 2_000, POND_WALK_START_OFFSET, snapPosition = true),
-            CapiAnimationFrame(MascotState.WALK, 1_000, POND_EDGE_OFFSET),
+            CapiAnimationFrame(MascotState.WALK, APPROACH_LEAD_IN_MILLIS, POND_WALK_START_OFFSET, snapPosition = true),
+            CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, POND_EDGE_OFFSET),
             CapiAnimationFrame(MascotState.ENTER_POND, 3_006, movementDurationMillis = 1_000),
             CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000, snapPosition = true),
         )
         focusMode == "bed" -> listOf(
-            CapiAnimationFrame(MascotState.WALK, 2_000, -.045f, facingLeft = true),
+            CapiAnimationFrame(MascotState.WALK, APPROACH_LEAD_IN_MILLIS, BED_WALK_START_OFFSET, facingLeft = true, snapPosition = true),
+            CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, BED_EDGE_OFFSET, facingLeft = true),
             CapiAnimationFrame(MascotState.LIE_DOWN, 2_000, movementDurationMillis = 500),
             CapiAnimationFrame(MascotState.SLEEP_LOOP, 86_400_000),
         )
