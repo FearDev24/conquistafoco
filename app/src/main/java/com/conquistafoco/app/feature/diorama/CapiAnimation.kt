@@ -7,9 +7,13 @@ data class CapiAnimationFrame(
     val durationMillis: Long,
     val xOffset: Float = 0f,
     val facingLeft: Boolean = false,
+    val snapPosition: Boolean = false,
 )
 
 object CapiAnimation {
+    const val POND_WAIT_OFFSET = -.10f
+    const val POND_EDGE_OFFSET = -.055f
+
     fun pondVariant(state: MascotState): String = when (state) {
         MascotState.ENTER_POND, MascotState.SWIM_LOOP, MascotState.EXIT_POND -> "clear"
         else -> "leaves"
@@ -17,9 +21,10 @@ object CapiAnimation {
 
     fun timeline(target: MascotState, focusMode: String?): List<CapiAnimationFrame> = when {
         focusMode == "pond" -> listOf(
-            CapiAnimationFrame(MascotState.WALK, 2_000, -.055f, facingLeft = true),
-            CapiAnimationFrame(MascotState.ENTER_POND, 3_006),
-            CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000),
+            CapiAnimationFrame(MascotState.IDLE, 350, POND_WAIT_OFFSET),
+            CapiAnimationFrame(MascotState.WALK, 2_000, POND_EDGE_OFFSET),
+            CapiAnimationFrame(MascotState.ENTER_POND, 3_006, snapPosition = true),
+            CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000, snapPosition = true),
         )
         focusMode == "bed" -> listOf(
             CapiAnimationFrame(MascotState.WALK, 2_000, -.045f, facingLeft = true),

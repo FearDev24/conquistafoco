@@ -31,8 +31,10 @@ object DioramaLayout {
     // Lago e cama usam o centro visual como âncora; pontas transparentes não alteram a posição.
     const val PROP_CENTER_Y = .855f
     const val BED_MASCOT_BASELINE = .905f
+    const val POND_ENTRY_BASELINE = .855f
     const val POND_MASCOT_BASELINE = .905f
     const val IDLE_MASCOT_BASELINE = .855f
+    const val POND_COLLISION_HALF_WIDTH = .20f
 
     fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
         maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())

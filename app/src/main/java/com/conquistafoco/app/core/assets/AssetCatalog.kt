@@ -80,7 +80,7 @@ object ProductionAssetCatalog : AssetCatalog {
     override fun environment(assetKey: String) = environmentAssets.getValue(assetKey)
 
     override fun interactiveProp(type: InteractivePropType, variantId: String): VisualAsset = when (type to variantId) {
-        InteractivePropType.BED to "garden" -> VisualAsset("prop.bed.garden", "Cama da Capi", R.drawable.prop_bed_garden, .55f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.VISUALLY_VALIDATED, tags = setOf("bed", "focus"))
+        InteractivePropType.BED to "garden" -> VisualAsset("prop.bed.garden", "Cama da Capi", R.drawable.prop_bed_garden, 1f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.SCALE_VALIDATED, tags = setOf("bed", "focus"))
         InteractivePropType.POND to "clear" -> VisualAsset("prop.pond.clear", "Lago sem folhas", R.drawable.prop_pond_clear, .80f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.SCALE_VALIDATED, tags = setOf("pond", "occupied"))
         InteractivePropType.POND to "leaves" -> VisualAsset("prop.pond.leaves", "Lago com folhas", R.drawable.prop_pond_leaves, .80f, placement = AssetPlacement.FIXED_PROP, layer = AssetLayer.PROP_BACK, canOverlap = false, status = AssetStatus.SCALE_VALIDATED, tags = setOf("pond", "empty"))
         InteractivePropType.BED to "basic" -> interactiveProp(type, "garden")

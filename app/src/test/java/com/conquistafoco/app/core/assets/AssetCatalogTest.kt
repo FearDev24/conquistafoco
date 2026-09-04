@@ -5,6 +5,10 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class AssetCatalogTest {
+    @Test fun `garden bed uses full display scale`() {
+        assertEquals(1f, ProductionAssetCatalog.interactiveProp(InteractivePropType.BED, "garden").defaultScale)
+    }
+
     @Test fun `pond variants share geometry metadata but use different art`() {
         val leaves = ProductionAssetCatalog.interactiveProp(InteractivePropType.POND, "leaves")
         val clear = ProductionAssetCatalog.interactiveProp(InteractivePropType.POND, "clear")
