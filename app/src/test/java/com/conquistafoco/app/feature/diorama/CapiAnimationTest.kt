@@ -21,7 +21,8 @@ class CapiAnimationTest {
         assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[1].xOffset)
         assertEquals(0f, timeline[2].xOffset)
         assertEquals(true, timeline.first().snapPosition)
-        assertEquals(true, timeline[2].snapPosition)
+        assertEquals(false, timeline[2].snapPosition)
+        assertEquals(1_000, timeline[2].movementDurationMillis)
         assertEquals(true, timeline[3].snapPosition)
     }
 
@@ -33,8 +34,10 @@ class CapiAnimationTest {
     }
 
     @Test fun `bed focus approaches lies down and then sleeps`() {
-        val states = CapiAnimation.timeline(MascotState.SLEEP_LOOP, "bed").map { it.state }
+        val timeline = CapiAnimation.timeline(MascotState.SLEEP_LOOP, "bed")
+        val states = timeline.map { it.state }
         assertEquals(listOf(MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
+        assertEquals(500, timeline[1].movementDurationMillis)
     }
 
     @Test fun `pond removes leaves exactly while Capi enters or occupies it`() {
@@ -47,9 +50,4 @@ class CapiAnimationTest {
         assertEquals("leaves", CapiAnimation.pondVariant(MascotState.IDLE))
     }
 
-    @Test fun `pond entry anchor moves from edge to center with sprite frames`() {
-        assertEquals(CapiAnimation.POND_ENTRY_ANCHOR_OFFSET, CapiAnimation.entryAnchorOffset(MascotState.ENTER_POND, 0), .0001f)
-        assertEquals(0f, CapiAnimation.entryAnchorOffset(MascotState.ENTER_POND, 10), .0001f)
-        assertEquals(0f, CapiAnimation.entryAnchorOffset(MascotState.WALK, 0), .0001f)
-    }
 }

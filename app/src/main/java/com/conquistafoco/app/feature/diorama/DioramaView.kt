@@ -106,10 +106,22 @@ fun DioramaView(
     val animatedXOffset by animateFloatAsState(
         frame.xOffset,
         if (frame.snapPosition) snap() else tween(
-            frame.durationMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+            frame.movementDurationMillis ?: frame.durationMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
             easing = LinearEasing,
         ),
         label = "capi grounded walk",
+    )
+    val targetBaselineRatio = when {
+        focusMode == "bed" -> DioramaLayout.BED_MASCOT_BASELINE
+        focusMode == "pond" && frame.state in setOf(MascotState.SWIM_LOOP, MascotState.EXIT_POND) ->
+            DioramaLayout.POND_MASCOT_BASELINE
+        focusMode == "pond" -> DioramaLayout.POND_ENTRY_BASELINE
+        else -> DioramaLayout.IDLE_MASCOT_BASELINE
+    }
+    val animatedBaselineRatio by animateFloatAsState(
+        targetBaselineRatio,
+        tween(350, easing = LinearEasing),
+        label = "capi vertical action transition",
     )
     LaunchedEffect(capiX, animatedXOffset, viewportWidth, viewportHeight) {
         if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
@@ -181,17 +193,8 @@ fun DioramaView(
                 val spriteScale = size.height * .13f / referenceHeight
                 val width = sourceWidth * spriteScale
                 val height = sourceHeight * spriteScale
-                val baselineY = when {
-                    focusMode == "pond" && frame.state == MascotState.ENTER_POND ->
-                        size.height * DioramaLayout.POND_ENTRY_BASELINE
-                    focusMode == "pond" && frame.state in setOf(MascotState.SWIM_LOOP, MascotState.EXIT_POND) ->
-                        size.height * DioramaLayout.POND_MASCOT_BASELINE
-                    focusMode == "bed" && frame.state in setOf(MascotState.LIE_DOWN, MascotState.SLEEP_LOOP, MascotState.WAKE_UP) ->
-                        size.height * DioramaLayout.BED_MASCOT_BASELINE
-                    else -> size.height * DioramaLayout.IDLE_MASCOT_BASELINE
-                }
-                val entryAnchorOffset = CapiAnimation.entryAnchorOffset(frame.state, spriteFrameIndex)
-                val centerX = (capiX + animatedXOffset + entryAnchorOffset) * world - cameraX
+                val baselineY = size.height * animatedBaselineRatio
+                val centerX = (capiX + animatedXOffset) * world - cameraX
                 val top = DioramaLayout.topFromBaseline(baselineY, height)
                 withTransform({
                     if (frame.facingLeft) {
