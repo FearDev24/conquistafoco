@@ -109,11 +109,11 @@ private fun HomeScreen(
     onOpenAssetGallery: () -> Unit,
 ) {
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
-    var focusHudExpanded by rememberSaveable { mutableStateOf(true) }
+    var focusHudExpanded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.mode) {
         if (state.mode == HomeMode.ACTIVE) {
             controlsExpanded = false
-            focusHudExpanded = true
+            focusHudExpanded = false
         }
         if (state.mode == HomeMode.COMPLETED || state.mode == HomeMode.CANCELLED) {
             controlsExpanded = true
@@ -121,7 +121,7 @@ private fun HomeScreen(
     }
     LaunchedEffect(state.mode, focusHudExpanded) {
         if (state.mode == HomeMode.ACTIVE && focusHudExpanded) {
-            delay(6_000)
+            delay(4_000)
             focusHudExpanded = false
         }
     }
@@ -268,7 +268,7 @@ private fun FocusHud(
     onOpenBrainDump: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hudAlpha by animateFloatAsState(if (expanded) .82f else .36f, label = "focus HUD opacity")
+    val hudAlpha by animateFloatAsState(if (expanded) .72f else .30f, label = "focus HUD opacity")
     val progress = if (state.plannedSeconds > 0) {
         (state.elapsedSeconds.toFloat() / state.plannedSeconds).coerceIn(0f, 1f)
     } else 0f
@@ -276,7 +276,7 @@ private fun FocusHud(
         modifier = modifier
             .statusBarsPadding()
             .padding(top = 10.dp, start = 24.dp, end = 24.dp)
-            .widthIn(min = 132.dp, max = 310.dp)
+            .widthIn(min = 124.dp, max = 270.dp)
             .alpha(hudAlpha)
             .background(Color(0xFF163E35), RoundedCornerShape(24.dp))
             .clickable(onClick = onToggleExpanded)

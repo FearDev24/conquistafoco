@@ -37,6 +37,13 @@ class CapiAnimationTest {
         assertEquals(0f, CapiAnimation.pondEntryOffset(17))
     }
 
+    @Test fun `pond settles vertically before float loop begins`() {
+        assertEquals(0f, CapiAnimation.pondSettleProgress(CapiAnimation.POND_JUMP_IMPACT_FRAME))
+        assertEquals(true, CapiAnimation.pondSettleProgress(12) in .49f..51f)
+        assertEquals(1f, CapiAnimation.pondSettleProgress(CapiAnimation.POND_ENTRY_FINAL_FRAME))
+        assertEquals(1f, CapiAnimation.pondSettleProgress(30))
+    }
+
     @Test fun `idle roaming never crosses the pond`() {
         val rightmostIdlePosition = .10f + CapiAnimation.timeline(MascotState.IDLE, null).maxOf { it.xOffset }
         val pondLeftEdge = InitialDioramaScene.pondApproach.x - DioramaLayout.POND_COLLISION_HALF_WIDTH

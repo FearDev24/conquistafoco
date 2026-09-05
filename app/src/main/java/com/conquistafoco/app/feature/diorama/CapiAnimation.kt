@@ -21,6 +21,7 @@ object CapiAnimation {
     const val POND_ENTRY_CLEAR_FRAME = 4
     const val POND_JUMP_START_FRAME = 2
     const val POND_JUMP_IMPACT_FRAME = 7
+    const val POND_ENTRY_FINAL_FRAME = 17
 
     fun pondEntryOffset(spriteFrame: Int): Float {
         if (spriteFrame <= POND_JUMP_START_FRAME) return POND_EDGE_OFFSET
@@ -31,6 +32,11 @@ object CapiAnimation {
         val easedProgress = progress * progress * (3f - 2f * progress)
         return POND_EDGE_OFFSET * (1f - easedProgress)
     }
+
+    fun pondSettleProgress(spriteFrame: Int): Float =
+        ((spriteFrame - POND_JUMP_IMPACT_FRAME).toFloat() /
+            (POND_ENTRY_FINAL_FRAME - POND_JUMP_IMPACT_FRAME))
+            .coerceIn(0f, 1f)
 
     fun pondVariant(state: MascotState, spriteFrame: Int = 0): String = when {
         state == MascotState.ENTER_POND && spriteFrame < POND_ENTRY_CLEAR_FRAME -> "leaves"

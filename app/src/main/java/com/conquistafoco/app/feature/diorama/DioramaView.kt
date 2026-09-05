@@ -122,6 +122,11 @@ fun DioramaView(
     )
     val targetBaselineRatio = when {
         focusMode == "bed" -> DioramaLayout.BED_MASCOT_BASELINE
+        focusMode == "pond" && frame.state == MascotState.ENTER_POND -> {
+            val settleProgress = CapiAnimation.pondSettleProgress(spriteFrameIndex)
+            DioramaLayout.POND_ENTRY_BASELINE +
+                (DioramaLayout.POND_MASCOT_BASELINE - DioramaLayout.POND_ENTRY_BASELINE) * settleProgress
+        }
         focusMode == "pond" && frame.state in setOf(MascotState.SWIM_LOOP, MascotState.EXIT_POND) ->
             DioramaLayout.POND_MASCOT_BASELINE
         focusMode == "pond" -> DioramaLayout.POND_ENTRY_BASELINE
@@ -129,7 +134,10 @@ fun DioramaView(
     }
     val animatedBaselineRatio by animateFloatAsState(
         targetBaselineRatio,
-        tween(350, easing = LinearEasing),
+        tween(
+            if (frame.state == MascotState.ENTER_POND) spriteFrameMillis.toInt() else 350,
+            easing = LinearEasing,
+        ),
         label = "capi vertical action transition",
     )
     LaunchedEffect(capiX, animatedXOffset, viewportWidth, viewportHeight) {
