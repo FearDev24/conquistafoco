@@ -20,12 +20,21 @@ class CapiAnimationTest {
         assertEquals(CapiAnimation.APPROACH_LEAD_IN_MILLIS, timeline.first().durationMillis)
         assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[1].xOffset)
         assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
-        assertEquals(0f, timeline[2].xOffset)
+        assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[2].xOffset)
         assertEquals(true, timeline.first().snapPosition)
         assertEquals(false, timeline[2].snapPosition)
-        assertEquals(1_000, timeline[2].movementDurationMillis)
+        assertEquals(null, timeline[2].movementDurationMillis)
         assertEquals(true, timeline[3].snapPosition)
         assertEquals(listOf(false, false, false, false), timeline.map { it.facingLeft })
+    }
+
+    @Test fun `pond horizontal movement follows takeoff through water impact`() {
+        assertEquals(CapiAnimation.POND_EDGE_OFFSET, CapiAnimation.pondEntryOffset(0))
+        assertEquals(CapiAnimation.POND_EDGE_OFFSET, CapiAnimation.pondEntryOffset(CapiAnimation.POND_JUMP_START_FRAME))
+        assertEquals(true, CapiAnimation.pondEntryOffset(4) > CapiAnimation.POND_EDGE_OFFSET)
+        assertEquals(true, CapiAnimation.pondEntryOffset(4) < 0f)
+        assertEquals(0f, CapiAnimation.pondEntryOffset(CapiAnimation.POND_JUMP_IMPACT_FRAME))
+        assertEquals(0f, CapiAnimation.pondEntryOffset(17))
     }
 
     @Test fun `idle roaming never crosses the pond`() {

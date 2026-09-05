@@ -103,12 +103,21 @@ fun DioramaView(
     val pondImage = pondAsset.drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, skyImage.width, skyImage.height)
     val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .10f
+    val targetXOffset = if (focusMode == "pond" && frame.state == MascotState.ENTER_POND) {
+        CapiAnimation.pondEntryOffset(spriteFrameIndex)
+    } else {
+        frame.xOffset
+    }
     val animatedXOffset by animateFloatAsState(
-        frame.xOffset,
-        if (frame.snapPosition) snap() else tween(
-            frame.movementDurationMillis ?: frame.durationMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-            easing = LinearEasing,
-        ),
+        targetXOffset,
+        when {
+            frame.snapPosition -> snap()
+            frame.state == MascotState.ENTER_POND -> tween(spriteFrameMillis.toInt(), easing = LinearEasing)
+            else -> tween(
+                frame.movementDurationMillis ?: frame.durationMillis.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                easing = LinearEasing,
+            )
+        },
         label = "capi grounded walk",
     )
     val targetBaselineRatio = when {

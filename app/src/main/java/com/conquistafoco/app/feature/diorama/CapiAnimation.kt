@@ -19,6 +19,18 @@ object CapiAnimation {
     const val BED_WALK_START_OFFSET = .18f
     const val BED_CENTER_OFFSET = 0f
     const val POND_ENTRY_CLEAR_FRAME = 4
+    const val POND_JUMP_START_FRAME = 2
+    const val POND_JUMP_IMPACT_FRAME = 7
+
+    fun pondEntryOffset(spriteFrame: Int): Float {
+        if (spriteFrame <= POND_JUMP_START_FRAME) return POND_EDGE_OFFSET
+        if (spriteFrame >= POND_JUMP_IMPACT_FRAME) return 0f
+
+        val progress = (spriteFrame - POND_JUMP_START_FRAME).toFloat() /
+            (POND_JUMP_IMPACT_FRAME - POND_JUMP_START_FRAME)
+        val easedProgress = progress * progress * (3f - 2f * progress)
+        return POND_EDGE_OFFSET * (1f - easedProgress)
+    }
 
     fun pondVariant(state: MascotState, spriteFrame: Int = 0): String = when {
         state == MascotState.ENTER_POND && spriteFrame < POND_ENTRY_CLEAR_FRAME -> "leaves"
@@ -30,7 +42,7 @@ object CapiAnimation {
         focusMode == "pond" -> listOf(
             CapiAnimationFrame(MascotState.WALK, APPROACH_LEAD_IN_MILLIS, POND_WALK_START_OFFSET, snapPosition = true),
             CapiAnimationFrame(MascotState.WALK, APPROACH_WALK_MILLIS, POND_EDGE_OFFSET),
-            CapiAnimationFrame(MascotState.ENTER_POND, 3_006, facingLeft = false, movementDurationMillis = 1_000),
+            CapiAnimationFrame(MascotState.ENTER_POND, 3_006, POND_EDGE_OFFSET, facingLeft = false),
             CapiAnimationFrame(MascotState.SWIM_LOOP, 86_400_000, facingLeft = false, snapPosition = true),
         )
         focusMode == "bed" -> listOf(
