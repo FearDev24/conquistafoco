@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -229,6 +230,38 @@ fun DioramaView(
                         )
                     } else {
                         drawImage(image, dstOffset = IntOffset((centerX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
+                    }
+                }
+            }
+            if (CapiAnimation.showsBedForeground(frame.state)) {
+                bedImage?.let { image ->
+                    val width = size.width * bedAsset.defaultScale
+                    val height = width * image.height / image.width
+                    val left = scene.bedAnchor.x * world - cameraX - width / 2
+                    val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
+                    clipRect(top = top + height * DioramaLayout.BED_FOREGROUND_START_RATIO) {
+                        drawImage(
+                            image,
+                            dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+                            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+                            filterQuality = FilterQuality.None,
+                        )
+                    }
+                }
+            }
+            if (CapiAnimation.showsPondForeground(frame.state, spriteFrameIndex)) {
+                pondImage?.let { image ->
+                    val width = size.width * pondAsset.defaultScale
+                    val height = width * image.height / image.width
+                    val left = scene.pondApproach.x * world - cameraX - width / 2
+                    val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
+                    clipRect(top = top + height * DioramaLayout.POND_FOREGROUND_START_RATIO) {
+                        drawImage(
+                            image,
+                            dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+                            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+                            filterQuality = FilterQuality.None,
+                        )
                     }
                 }
             }

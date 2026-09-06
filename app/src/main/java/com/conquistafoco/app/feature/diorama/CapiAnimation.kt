@@ -38,6 +38,14 @@ object CapiAnimation {
             (POND_ENTRY_FINAL_FRAME - POND_JUMP_IMPACT_FRAME))
             .coerceIn(0f, 1f)
 
+    fun showsPondForeground(state: MascotState, spriteFrame: Int): Boolean =
+        state == MascotState.SWIM_LOOP ||
+            state == MascotState.EXIT_POND ||
+            (state == MascotState.ENTER_POND && spriteFrame >= POND_JUMP_IMPACT_FRAME)
+
+    fun showsBedForeground(state: MascotState): Boolean =
+        state == MascotState.LIE_DOWN || state == MascotState.SLEEP_LOOP
+
     fun pondVariant(state: MascotState, spriteFrame: Int = 0): String = when {
         state == MascotState.ENTER_POND && spriteFrame < POND_ENTRY_CLEAR_FRAME -> "leaves"
         state == MascotState.ENTER_POND || state == MascotState.SWIM_LOOP || state == MascotState.EXIT_POND -> "clear"

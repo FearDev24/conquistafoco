@@ -20,6 +20,8 @@ class DioramaSceneTest {
         assertEquals(DioramaLayout.PROP_CENTER_Y, DioramaLayout.POND_ENTRY_BASELINE)
         assertTrue(DioramaLayout.POND_MASCOT_BASELINE > DioramaLayout.PROP_CENTER_Y)
         assertTrue(DioramaLayout.BED_MASCOT_BASELINE > DioramaLayout.PROP_CENTER_Y)
+        assertTrue(DioramaLayout.BED_FOREGROUND_START_RATIO in 0f..1f)
+        assertTrue(DioramaLayout.POND_FOREGROUND_START_RATIO in 0f..1f)
         assertEquals(40f, DioramaLayout.topFromCenter(50f, 20f))
     }
 }

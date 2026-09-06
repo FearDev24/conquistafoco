@@ -35,6 +35,9 @@ object DioramaLayout {
     const val POND_MASCOT_BASELINE = .905f
     const val IDLE_MASCOT_BASELINE = .855f
     const val POND_COLLISION_HALF_WIDTH = .20f
+    const val BED_FOREGROUND_START_RATIO = .64f
+    // A camada frontal começa nas pedras inferiores; incluir a água criaria um corte reto na sprite.
+    const val POND_FOREGROUND_START_RATIO = .74f
 
     fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
         maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())

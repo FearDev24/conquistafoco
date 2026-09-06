@@ -44,6 +44,19 @@ class CapiAnimationTest {
         assertEquals(1f, CapiAnimation.pondSettleProgress(30))
     }
 
+    @Test fun `front pond edge appears only from water impact onward`() {
+        assertEquals(false, CapiAnimation.showsPondForeground(MascotState.WALK, 11))
+        assertEquals(false, CapiAnimation.showsPondForeground(MascotState.ENTER_POND, 6))
+        assertEquals(true, CapiAnimation.showsPondForeground(MascotState.ENTER_POND, 7))
+        assertEquals(true, CapiAnimation.showsPondForeground(MascotState.SWIM_LOOP, 0))
+    }
+
+    @Test fun `front bed edge appears while Capi lies down or sleeps`() {
+        assertEquals(false, CapiAnimation.showsBedForeground(MascotState.WALK))
+        assertEquals(true, CapiAnimation.showsBedForeground(MascotState.LIE_DOWN))
+        assertEquals(true, CapiAnimation.showsBedForeground(MascotState.SLEEP_LOOP))
+    }
+
     @Test fun `idle roaming never crosses the pond`() {
         val rightmostIdlePosition = .10f + CapiAnimation.timeline(MascotState.IDLE, null).maxOf { it.xOffset }
         val pondLeftEdge = InitialDioramaScene.pondApproach.x - DioramaLayout.POND_COLLISION_HALF_WIDTH
