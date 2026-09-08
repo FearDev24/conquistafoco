@@ -18,6 +18,8 @@ object CapiAnimation {
     const val POND_EDGE_OFFSET = -.10f
     const val BED_WALK_START_OFFSET = .18f
     const val BED_CENTER_OFFSET = 0f
+    const val IDLE_LEFT_OFFSET = -.06f
+    const val IDLE_RIGHT_OFFSET = .06f
     const val POND_ENTRY_CLEAR_FRAME = 4
     const val POND_JUMP_START_FRAME = 2
     const val POND_JUMP_IMPACT_FRAME = 7
@@ -70,10 +72,10 @@ object CapiAnimation {
             CapiAnimationFrame(MascotState.IDLE, 900),
         )
         target == MascotState.IDLE -> listOf(
-            CapiAnimationFrame(MascotState.IDLE, 10_000),
-            CapiAnimationFrame(MascotState.WALK, 3_000, .04f),
-            CapiAnimationFrame(MascotState.IDLE, 10_000, .04f),
-            CapiAnimationFrame(MascotState.WALK, 3_000, facingLeft = true),
+            CapiAnimationFrame(MascotState.IDLE, 10_000, IDLE_LEFT_OFFSET, snapPosition = true),
+            CapiAnimationFrame(MascotState.WALK, 4_000, IDLE_RIGHT_OFFSET),
+            CapiAnimationFrame(MascotState.IDLE, 10_000, IDLE_RIGHT_OFFSET),
+            CapiAnimationFrame(MascotState.WALK, 4_000, IDLE_LEFT_OFFSET, facingLeft = true),
         )
         else -> listOf(CapiAnimationFrame(target, 1_200))
     }

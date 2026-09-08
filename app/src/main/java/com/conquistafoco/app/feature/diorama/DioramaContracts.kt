@@ -16,6 +16,7 @@ data class DioramaSceneDefinition(
     val slots: List<DioramaSlot>,
     val bedAnchor: WorldPoint,
     val pondApproach: WorldPoint,
+    val idleAnchor: WorldPoint,
 )
 
 object DioramaCamera {
@@ -34,6 +35,7 @@ object DioramaLayout {
     const val POND_ENTRY_BASELINE = .855f
     const val POND_MASCOT_BASELINE = .905f
     const val IDLE_MASCOT_BASELINE = .855f
+    const val BED_COLLISION_HALF_WIDTH = .23f
     const val POND_COLLISION_HALF_WIDTH = .20f
     const val BED_FOREGROUND_START_RATIO = .64f
     // A camada frontal começa nas pedras inferiores; incluir a água criaria um corte reto na sprite.
@@ -66,6 +68,7 @@ val InitialDioramaScene = DioramaSceneDefinition(
         DioramaSlot("GROUND_RIGHT_BACK", setOf(DecorationCategory.FLOWER, DecorationCategory.BUSH, DecorationCategory.STATUE), WorldPoint(.74f, .68f), 8),
         DioramaSlot("GROUND_RIGHT_FRONT", setOf(DecorationCategory.FLOWER, DecorationCategory.POT, DecorationCategory.ORNAMENT), WorldPoint(.88f, .84f), 12),
     ),
-    bedAnchor = WorldPoint(.23f, .68f),
-    pondApproach = WorldPoint(.78f, .67f),
+    bedAnchor = WorldPoint(.18f, .68f),
+    pondApproach = WorldPoint(.82f, .67f),
+    idleAnchor = WorldPoint(.50f, .72f),
 )

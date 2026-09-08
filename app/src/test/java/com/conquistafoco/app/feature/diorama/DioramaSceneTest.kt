@@ -24,4 +24,9 @@ class DioramaSceneTest {
         assertTrue(DioramaLayout.POND_FOREGROUND_START_RATIO in 0f..1f)
         assertEquals(40f, DioramaLayout.topFromCenter(50f, 20f))
     }
+
+    @Test fun `idle corridor sits between opposite interactive props`() {
+        assertTrue(InitialDioramaScene.bedAnchor.x < InitialDioramaScene.idleAnchor.x)
+        assertTrue(InitialDioramaScene.idleAnchor.x < InitialDioramaScene.pondApproach.x)
+    }
 }

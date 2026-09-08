@@ -10,6 +10,8 @@ class CapiAnimationTest {
         assertEquals(listOf(MascotState.IDLE, MascotState.WALK, MascotState.IDLE, MascotState.WALK), timeline.map { it.state })
         assertEquals(listOf(false, false, false, true), timeline.map { it.facingLeft })
         assertEquals(timeline.first().xOffset, timeline.last().xOffset)
+        assertEquals(CapiAnimation.IDLE_LEFT_OFFSET, timeline.first().xOffset)
+        assertEquals(CapiAnimation.IDLE_RIGHT_OFFSET, timeline[1].xOffset)
     }
 
     @Test fun `pond focus approaches enters and then keeps floating`() {
@@ -57,10 +59,14 @@ class CapiAnimationTest {
         assertEquals(true, CapiAnimation.showsBedForeground(MascotState.SLEEP_LOOP))
     }
 
-    @Test fun `idle roaming never crosses the pond`() {
-        val rightmostIdlePosition = .10f + CapiAnimation.timeline(MascotState.IDLE, null).maxOf { it.xOffset }
+    @Test fun `idle roaming stays inside corridor between bed and pond`() {
+        val timeline = CapiAnimation.timeline(MascotState.IDLE, null)
+        val leftmostIdlePosition = InitialDioramaScene.idleAnchor.x + timeline.minOf { it.xOffset }
+        val rightmostIdlePosition = InitialDioramaScene.idleAnchor.x + timeline.maxOf { it.xOffset }
+        val bedRightEdge = InitialDioramaScene.bedAnchor.x + DioramaLayout.BED_COLLISION_HALF_WIDTH
         val pondLeftEdge = InitialDioramaScene.pondApproach.x - DioramaLayout.POND_COLLISION_HALF_WIDTH
 
+        assertEquals(true, leftmostIdlePosition > bedRightEdge)
         assertEquals(true, rightmostIdlePosition < pondLeftEdge)
     }
 

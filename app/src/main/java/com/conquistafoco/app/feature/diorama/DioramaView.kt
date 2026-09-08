@@ -103,7 +103,7 @@ fun DioramaView(
     val pondAsset = assetCatalog.interactiveProp(InteractivePropType.POND, CapiAnimation.pondVariant(frame.state, spriteFrameIndex))
     val pondImage = pondAsset.drawableResId?.let { ImageBitmap.imageResource(it) }
     val worldWidth = DioramaLayout.worldWidth(viewportWidth, viewportHeight, skyImage.width, skyImage.height)
-    val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else .10f
+    val capiX = if (focusMode == "bed") scene.bedAnchor.x else if (focusMode == "pond") scene.pondApproach.x else scene.idleAnchor.x
     val targetXOffset = if (focusMode == "pond" && frame.state == MascotState.ENTER_POND) {
         CapiAnimation.pondEntryOffset(spriteFrameIndex)
     } else {
@@ -142,7 +142,7 @@ fun DioramaView(
         label = "capi vertical action transition",
     )
     LaunchedEffect(capiX, animatedXOffset, viewportWidth, viewportHeight) {
-        if (focusMode != null) cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
+        cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
     }
     Box(modifier = modifier.fillMaxSize()) {
         Canvas(
