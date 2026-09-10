@@ -61,6 +61,7 @@ fun DioramaView(
     val skyImage = ImageBitmap.imageResource(requireNotNull(skyAsset.drawableResId))
     val wallImage = ImageBitmap.imageResource(requireNotNull(wallAsset.drawableResId))
     val groundImage = ImageBitmap.imageResource(requireNotNull(groundAsset.drawableResId))
+    val lawnTextureImage = ImageBitmap.imageResource(R.drawable.garden_lawn_texture_v2)
     val timeline = remember(mascotState, focusMode) { CapiAnimation.timeline(mascotState, focusMode) }
     val frame by produceState(initialValue = timeline.first(), timeline) {
         var index = 0
@@ -196,34 +197,42 @@ fun DioramaView(
             )
             val groundHeight = world * groundImage.height / groundImage.width
             val groundTop = sceneTop + unit * .62f
-            // Extend the lawn with the same source-pixel scale, never stretching it vertically.
-            // Only the interior grass band repeats; no soil edge or background leaks through.
-            val textureScale = world / groundImage.width
-            val patchWidth = 128
-            val patchHeight = 80
-            val patchRenderWidth = patchWidth * textureScale
-            val patchRenderHeight = patchHeight * textureScale
-            var grassY = groundTop + groundHeight * .47f
-            while (grassY < size.height) {
-                var grassX = -(cameraX % patchRenderWidth)
-                while (grassX < size.width) {
-                    drawImage(
-                        image = groundImage,
-                        srcOffset = IntOffset(620, 365),
-                        srcSize = IntSize(patchWidth, patchHeight),
-                        dstOffset = IntOffset(grassX.roundToInt(), grassY.roundToInt()),
-                        dstSize = IntSize(patchRenderWidth.roundToInt() + 1, patchRenderHeight.roundToInt() + 1),
-                        filterQuality = FilterQuality.None,
-                    )
-                    grassX += patchRenderWidth
-                }
-                grassY += patchRenderHeight
-            }
-            clipRect(bottom = groundTop + groundHeight * .64f) {
+            val lawnBlendTop = groundTop + groundHeight * .43f
+            val lawnBlendBottom = groundTop + groundHeight * .64f
+            val lawnHeight = world * lawnTextureImage.height / lawnTextureImage.width
+            val lawnOffset = IntOffset(-cameraX.roundToInt(), lawnBlendTop.roundToInt())
+            val lawnSize = IntSize(world.roundToInt(), lawnHeight.roundToInt())
+            clipRect(bottom = lawnBlendBottom) {
                 drawImage(
                     image = groundImage,
                     dstOffset = IntOffset(-cameraX.roundToInt(), groundTop.roundToInt()),
                     dstSize = IntSize(world.roundToInt(), groundHeight.roundToInt()),
+                    filterQuality = FilterQuality.None,
+                )
+            }
+            // Mescla os dois gramados em faixas estreitas para não formar uma linha de corte.
+            val blendBands = 12
+            val blendBandHeight = (lawnBlendBottom - lawnBlendTop) / blendBands
+            repeat(blendBands) { index ->
+                val bandTop = lawnBlendTop + blendBandHeight * index
+                val bandBottom = bandTop + blendBandHeight
+                val progress = (index + 1f) / blendBands
+                val alpha = progress * progress * (3f - 2f * progress)
+                clipRect(top = bandTop, bottom = bandBottom) {
+                    drawImage(
+                        image = lawnTextureImage,
+                        dstOffset = lawnOffset,
+                        dstSize = lawnSize,
+                        alpha = alpha,
+                        filterQuality = FilterQuality.None,
+                    )
+                }
+            }
+            clipRect(top = lawnBlendBottom) {
+                drawImage(
+                    image = lawnTextureImage,
+                    dstOffset = lawnOffset,
+                    dstSize = lawnSize,
                     filterQuality = FilterQuality.None,
                 )
             }
