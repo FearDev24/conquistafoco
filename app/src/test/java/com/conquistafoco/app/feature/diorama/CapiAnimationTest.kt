@@ -23,7 +23,7 @@ class CapiAnimationTest {
         assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[1].xOffset)
         assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
         assertEquals(CapiAnimation.POND_EDGE_OFFSET, timeline[2].xOffset)
-        assertEquals(true, timeline.first().snapPosition)
+        assertEquals(false, timeline.first().snapPosition)
         assertEquals(false, timeline[2].snapPosition)
         assertEquals(null, timeline[2].movementDurationMillis)
         assertEquals(true, timeline[3].snapPosition)
@@ -75,11 +75,22 @@ class CapiAnimationTest {
         val states = timeline.map { it.state }
         assertEquals(listOf(MascotState.WALK, MascotState.WALK, MascotState.LIE_DOWN, MascotState.SLEEP_LOOP), states)
         assertEquals(CapiAnimation.BED_WALK_START_OFFSET, timeline[0].xOffset)
+        assertEquals(InitialDioramaScene.idleAnchor.x, InitialDioramaScene.bedAnchor.x + timeline[0].xOffset)
         assertEquals(CapiAnimation.BED_CENTER_OFFSET, timeline[1].xOffset)
         assertEquals(true, timeline.all { it.facingLeft })
         assertEquals(CapiAnimation.APPROACH_WALK_MILLIS, timeline[1].durationMillis)
         assertEquals(listOf(0f, 0f, 0f), timeline.drop(1).map { it.xOffset })
         assertEquals(null, timeline[2].movementDurationMillis)
+    }
+
+    @Test fun `focus approaches begin at idle corridor center`() {
+        val pond = CapiAnimation.timeline(MascotState.SWIM_LOOP, "pond")
+        val bed = CapiAnimation.timeline(MascotState.SLEEP_LOOP, "bed")
+
+        assertEquals(InitialDioramaScene.idleAnchor.x, InitialDioramaScene.pondApproach.x + pond.first().xOffset)
+        assertEquals(InitialDioramaScene.idleAnchor.x, InitialDioramaScene.bedAnchor.x + bed.first().xOffset)
+        assertEquals(false, pond.first().snapPosition)
+        assertEquals(false, bed.first().snapPosition)
     }
 
     @Test fun `pond removes leaves exactly while Capi enters or occupies it`() {

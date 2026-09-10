@@ -40,10 +40,10 @@ class ConquistaFocoFlowTest {
 
     @Test
     fun essentialFreeFlow_keepsAdsAwayFromHomeAndFocus() {
-        compose.onNodeWithText("Encontrar Capi").assertIsDisplayed()
         compose.onNodeWithText("Configurar foco").assertIsDisplayed().performClick()
         compose.onAllNodesWithText("Anúncio de teste").assertCountEquals(0)
 
+        compose.onNodeWithText("Mais opções ···").performScrollTo().performClick()
         compose.onNodeWithText("Progresso").performClick()
         compose.onNodeWithText("Seu progresso").assertIsDisplayed()
         compose.onNodeWithText("Foco concluído hoje").assertIsDisplayed()
@@ -51,15 +51,18 @@ class ConquistaFocoFlowTest {
         compose.onNodeWithText("Histórico ampliado").assertIsDisplayed()
 
         compose.onNodeWithContentDescription("Voltar").performClick()
-        compose.onNodeWithText("Premium").performScrollTo().performClick()
+        compose.onNodeWithText("Mais opções ···").performScrollTo().performClick()
+        compose.onNodeWithText("Premium").performClick()
         compose.onNodeWithText("Conquista Foco Premium").assertIsDisplayed()
         compose.onNodeWithText("Uma compra. Seu para sempre.").assertIsDisplayed()
         compose.onNodeWithText("Voltar").performClick()
-        compose.onNodeWithText("Galeria de assets").performScrollTo().performClick()
+        compose.onNodeWithText("Mais opções ···").performScrollTo().performClick()
+        compose.onNodeWithText("Galeria de assets").performClick()
         compose.onNodeWithText("Asset Gallery").assertIsDisplayed()
         compose.onNodeWithContentDescription("mascot.idle").assertIsDisplayed()
         compose.onNodeWithText("Voltar").performClick()
-        compose.onNodeWithText("Personalizado (min)").performTextInput("1")
+        compose.onNodeWithText("Personalizar").performScrollTo().performClick()
+        compose.onNodeWithText("Outro tempo (min)").performScrollTo().performTextInput("1")
         compose.onNodeWithText("Começar foco").performClick()
         compose.onNodeWithText("Tempo de foco").assertIsDisplayed()
         compose.onNodeWithText("Sem anúncios durante o foco.").assertIsDisplayed()

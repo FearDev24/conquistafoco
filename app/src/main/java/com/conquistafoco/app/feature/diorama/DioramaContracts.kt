@@ -30,19 +30,20 @@ object DioramaCamera {
 object DioramaLayout {
     const val MASCOT_REFERENCE_HEIGHT_PX = 251f
     // Lago e cama usam o centro visual como âncora; pontas transparentes não alteram a posição.
-    const val PROP_CENTER_Y = .855f
-    const val BED_MASCOT_BASELINE = .905f
-    const val POND_ENTRY_BASELINE = .855f
-    const val POND_MASCOT_BASELINE = .905f
-    const val IDLE_MASCOT_BASELINE = .855f
+    const val PROP_CENTER_Y = .60f
+    const val BED_MASCOT_BASELINE = .65f
+    const val POND_ENTRY_BASELINE = .60f
+    const val POND_MASCOT_BASELINE = .65f
+    const val IDLE_MASCOT_BASELINE = .60f
     const val BED_COLLISION_HALF_WIDTH = .23f
     const val POND_COLLISION_HALF_WIDTH = .20f
-    const val BED_FOREGROUND_START_RATIO = .64f
+    // Apenas o aro frontal de madeira fica sobre a Capi; a almofada não deve cortar o corpo.
+    const val BED_FOREGROUND_START_RATIO = .76f
     // A camada frontal começa nas pedras inferiores; incluir a água criaria um corte reto na sprite.
     const val POND_FOREGROUND_START_RATIO = .74f
 
     fun worldWidth(viewportWidth: Float, viewportHeight: Float, imageWidth: Int, imageHeight: Int): Float =
-        maxOf(viewportWidth, viewportHeight * imageWidth / imageHeight.toFloat())
+        viewportWidth * 2f
 
     fun spriteScale(viewportHeight: Float): Float = viewportHeight * .13f / MASCOT_REFERENCE_HEIGHT_PX
 

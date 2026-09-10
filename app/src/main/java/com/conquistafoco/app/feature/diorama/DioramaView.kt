@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -36,6 +37,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -47,7 +49,6 @@ fun DioramaView(
     mascotState: MascotState,
     focusMode: String?,
     assetCatalog: AssetCatalog,
-    showFindCapi: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     var cameraX by remember { mutableFloatStateOf(0f) }
@@ -109,8 +110,9 @@ fun DioramaView(
     } else {
         frame.xOffset
     }
-    val animatedXOffset by animateFloatAsState(
-        targetXOffset,
+    val targetCapiX = capiX + targetXOffset
+    val animatedCapiX by animateFloatAsState(
+        targetCapiX,
         when {
             frame.snapPosition -> snap()
             frame.state == MascotState.ENTER_POND -> tween(spriteFrameMillis.toInt(), easing = LinearEasing)
@@ -119,7 +121,7 @@ fun DioramaView(
                 easing = LinearEasing,
             )
         },
-        label = "capi grounded walk",
+        label = "capi world position",
     )
     val targetBaselineRatio = when {
         focusMode == "bed" -> DioramaLayout.BED_MASCOT_BASELINE
@@ -141,8 +143,20 @@ fun DioramaView(
         ),
         label = "capi vertical action transition",
     )
-    LaunchedEffect(capiX, animatedXOffset, viewportWidth, viewportHeight) {
-        cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
+    LaunchedEffect(focusMode, capiX, viewportWidth, viewportHeight, worldWidth) {
+        val targetCameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth)
+        if (focusMode == null) {
+            cameraX = targetCameraX
+        } else {
+            animate(
+                initialValue = cameraX,
+                targetValue = targetCameraX,
+                animationSpec = tween(
+                    (CapiAnimation.APPROACH_LEAD_IN_MILLIS + CapiAnimation.APPROACH_WALK_MILLIS).toInt(),
+                    easing = LinearEasing,
+                ),
+            ) { value, _ -> cameraX = value }
+        }
     }
     Box(modifier = modifier.fillMaxSize()) {
         Canvas(
@@ -160,37 +174,69 @@ fun DioramaView(
                 },
         ) {
             val world = DioramaLayout.worldWidth(size.width, size.height, skyImage.width, skyImage.height)
+            val unit = world / 2f
+            val sceneHeight = unit * 2f
+            val sceneTop = size.height * .06f
+            // A shared width-based stage keeps objects stable on tall phones.
+            // The backdrop has its own distant plane, with the forest behind the wall only.
+            drawRect(Brush.verticalGradient(listOf(Color(0xFFBAD7C0), Color(0xFF69866A), Color(0xFF345446))))
             val skyHeight = world * skyImage.height / skyImage.width
             drawImage(
                 image = skyImage,
-                dstOffset = IntOffset(-cameraX.roundToInt(), 0),
+                dstOffset = IntOffset(-cameraX.roundToInt(), (sceneTop - unit * .20f).roundToInt()),
                 dstSize = IntSize(world.roundToInt(), skyHeight.roundToInt()),
                 filterQuality = FilterQuality.None,
             )
             val wallHeight = world * wallImage.height / wallImage.width
             drawImage(
                 image = wallImage,
-                dstOffset = IntOffset(-cameraX.roundToInt(), 0),
+                dstOffset = IntOffset(-cameraX.roundToInt(), (sceneTop + unit * .12f).roundToInt()),
                 dstSize = IntSize(world.roundToInt(), wallHeight.roundToInt()),
                 filterQuality = FilterQuality.None,
             )
             val groundHeight = world * groundImage.height / groundImage.width
-            drawImage(
-                image = groundImage,
-                dstOffset = IntOffset(-cameraX.roundToInt(), (size.height * .50f).roundToInt()),
-                dstSize = IntSize(world.roundToInt(), groundHeight.roundToInt()),
-                filterQuality = FilterQuality.None,
-            )
+            val groundTop = sceneTop + unit * .62f
+            // Extend the lawn with the same source-pixel scale, never stretching it vertically.
+            // Only the interior grass band repeats; no soil edge or background leaks through.
+            val textureScale = world / groundImage.width
+            val patchWidth = 128
+            val patchHeight = 80
+            val patchRenderWidth = patchWidth * textureScale
+            val patchRenderHeight = patchHeight * textureScale
+            var grassY = groundTop + groundHeight * .47f
+            while (grassY < size.height) {
+                var grassX = -(cameraX % patchRenderWidth)
+                while (grassX < size.width) {
+                    drawImage(
+                        image = groundImage,
+                        srcOffset = IntOffset(620, 365),
+                        srcSize = IntSize(patchWidth, patchHeight),
+                        dstOffset = IntOffset(grassX.roundToInt(), grassY.roundToInt()),
+                        dstSize = IntSize(patchRenderWidth.roundToInt() + 1, patchRenderHeight.roundToInt() + 1),
+                        filterQuality = FilterQuality.None,
+                    )
+                    grassX += patchRenderWidth
+                }
+                grassY += patchRenderHeight
+            }
+            clipRect(bottom = groundTop + groundHeight * .64f) {
+                drawImage(
+                    image = groundImage,
+                    dstOffset = IntOffset(-cameraX.roundToInt(), groundTop.roundToInt()),
+                    dstSize = IntSize(world.roundToInt(), groundHeight.roundToInt()),
+                    filterQuality = FilterQuality.None,
+                )
+            }
             bedImage?.let { image ->
-                val width = size.width * bedAsset.defaultScale
+                val width = unit * .65f * bedAsset.defaultScale
                 val height = width * image.height / image.width
-                val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
+                val top = DioramaLayout.topFromCenter(sceneTop + sceneHeight * DioramaLayout.PROP_CENTER_Y, height)
                 drawImage(image, dstOffset = IntOffset((scene.bedAnchor.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             pondImage?.let { image ->
-                val width = size.width * pondAsset.defaultScale
+                val width = unit * .65f * pondAsset.defaultScale
                 val height = width * image.height / image.width
-                val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
+                val top = DioramaLayout.topFromCenter(sceneTop + sceneHeight * DioramaLayout.PROP_CENTER_Y, height)
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             mascotImage?.let { fallbackImage ->
@@ -208,11 +254,11 @@ fun DioramaView(
                         else -> (sourceHeight - 28).toFloat()
                     }
                 } else DioramaLayout.MASCOT_REFERENCE_HEIGHT_PX
-                val spriteScale = size.height * .13f / referenceHeight
+                val spriteScale = sceneHeight * .13f / referenceHeight
                 val width = sourceWidth * spriteScale
                 val height = sourceHeight * spriteScale
-                val baselineY = size.height * animatedBaselineRatio
-                val centerX = (capiX + animatedXOffset) * world - cameraX
+                val baselineY = sceneTop + sceneHeight * animatedBaselineRatio
+                val centerX = animatedCapiX * world - cameraX
                 val top = DioramaLayout.topFromBaseline(baselineY, height)
                 withTransform({
                     if (frame.facingLeft) {
@@ -235,10 +281,10 @@ fun DioramaView(
             }
             if (CapiAnimation.showsBedForeground(frame.state)) {
                 bedImage?.let { image ->
-                    val width = size.width * bedAsset.defaultScale
+                    val width = unit * .65f * bedAsset.defaultScale
                     val height = width * image.height / image.width
                     val left = scene.bedAnchor.x * world - cameraX - width / 2
-                    val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
+                    val top = DioramaLayout.topFromCenter(sceneTop + sceneHeight * DioramaLayout.PROP_CENTER_Y, height)
                     clipRect(top = top + height * DioramaLayout.BED_FOREGROUND_START_RATIO) {
                         drawImage(
                             image,
@@ -251,10 +297,10 @@ fun DioramaView(
             }
             if (CapiAnimation.showsPondForeground(frame.state, spriteFrameIndex)) {
                 pondImage?.let { image ->
-                    val width = size.width * pondAsset.defaultScale
+                    val width = unit * .65f * pondAsset.defaultScale
                     val height = width * image.height / image.width
                     val left = scene.pondApproach.x * world - cameraX - width / 2
-                    val top = DioramaLayout.topFromCenter(size.height * DioramaLayout.PROP_CENTER_Y, height)
+                    val top = DioramaLayout.topFromCenter(sceneTop + sceneHeight * DioramaLayout.PROP_CENTER_Y, height)
                     clipRect(top = top + height * DioramaLayout.POND_FOREGROUND_START_RATIO) {
                         drawImage(
                             image,
@@ -265,12 +311,6 @@ fun DioramaView(
                     }
                 }
             }
-        }
-        if (showFindCapi) {
-            Button(
-                onClick = { cameraX = DioramaCamera.centeredOn(capiX * worldWidth, worldWidth, viewportWidth) },
-                modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 24.dp, vertical = 12.dp),
-            ) { Text("Encontrar Capi", style = MaterialTheme.typography.labelSmall) }
         }
     }
 }

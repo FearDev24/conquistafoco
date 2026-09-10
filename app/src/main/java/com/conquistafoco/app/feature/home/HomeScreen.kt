@@ -1,6 +1,25 @@
 package com.conquistafoco.app.feature.home
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,8 +156,25 @@ private fun HomeScreen(
                 onOpenBrainDump = { onOpenBrainDump(BrainDumpOrigin.FOCUS) },
                 modifier = Modifier.align(Alignment.TopCenter),
             )
-        } else if (controlsExpanded) {
-            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp).background(Color(0xF5F4ECDD)).navigationBarsPadding()) {
+        }
+        AnimatedVisibility(
+            visible = controlsExpanded && state.mode != HomeMode.ACTIVE,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = fadeIn(tween(280)) + slideInVertically(tween(280)) { it / 5 },
+            exit = fadeOut(tween(180)) + slideOutVertically(tween(180)) { it / 5 },
+        ) {
+            Surface(
+                modifier = Modifier.statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 480.dp).fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                color = Color(0xFFFAF7EF),
+                contentColor = Color(0xFF29483E),
+                shadowElevation = 12.dp,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = .8f)),
+            ) {
+            Column {
+            TextButton(onClick = { controlsExpanded = false }, modifier = Modifier.align(Alignment.End).padding(end = 12.dp)) {
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Recolher painel", tint = Color(0xFF526C60))
+            }
             when (state.mode) {
                 HomeMode.SETUP -> SetupPanel(state, onSelectPreset, onCustomMinutes, onTaskLabel, onStart, onOpenMonitoredApps, onOpenBrainDump, onOpenCollection, onOpenStatistics, onOpenPremium, onOpenAssetGallery)
                 HomeMode.ACTIVE -> Unit
@@ -154,7 +190,9 @@ private fun HomeScreen(
                 )
             }
             }
-        } else if (state.mode == HomeMode.SETUP) {
+            }
+        }
+        if (!controlsExpanded && state.mode == HomeMode.SETUP) {
             TextButton(
                 onClick = { controlsExpanded = true },
                 modifier = Modifier.align(Alignment.BottomCenter)
@@ -189,7 +227,6 @@ private fun DioramaPanel(state: HomeUiState, assetCatalog: AssetCatalog) {
             mascotState = mascotState,
             focusMode = state.session?.mascotFocusMode,
             assetCatalog = assetCatalog,
-            showFindCapi = state.mode != HomeMode.ACTIVE,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -209,51 +246,97 @@ private fun SetupPanel(
     onOpenPremium: () -> Unit,
     onOpenAssetGallery: () -> Unit,
 ) {
+    var customExpanded by rememberSaveable { mutableStateOf(state.useCustomDuration) }
+    var taskExpanded by rememberSaveable { mutableStateOf(state.taskLabel.isNotBlank()) }
+    var menuExpanded by rememberSaveable { mutableStateOf(false) }
     Column(
-        modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text("Vamos cuidar dos próximos minutos.", style = MaterialTheme.typography.headlineSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Uma coisa de cada vez.", fontFamily = FontFamily.Serif, fontSize = 22.sp, lineHeight = 26.sp)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Tempo de foco · minutos", style = MaterialTheme.typography.labelLarge)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(15, 25, 45, 60).forEach { minutes ->
                 FilterChip(
                     selected = !state.useCustomDuration && state.selectedMinutes == minutes,
                     onClick = { onSelectPreset(minutes) },
-                    label = { Text("$minutes") },
+                    label = { Text("$minutes", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    border = null,
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = Color(0xFFEDEFE5),
+                        labelColor = Color(0xFF526455),
+                        selectedContainerColor = Color(0xFF365D4E),
+                        selectedLabelColor = Color.White,
+                    ),
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        }
+        TextButton(onClick = { val expanded = !(customExpanded || taskExpanded); customExpanded = expanded; taskExpanded = expanded }) {
+            Text(if (customExpanded || taskExpanded) "Recolher detalhes" else "Personalizar", color = Color(0xFF526C60))
+        }
+        val fieldColors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color(0xFF718B73), unfocusedBorderColor = Color(0xFFD7DCCE),
+            focusedContainerColor = Color(0xFFF2F3EA), unfocusedContainerColor = Color(0xFFF2F3EA),
+            focusedTextColor = Color(0xFF29483E), unfocusedTextColor = Color(0xFF29483E),
+            focusedLabelColor = Color(0xFF365D4E), unfocusedLabelColor = Color(0xFF657368),
+        )
+        AnimatedVisibility(visible = customExpanded) {
             OutlinedTextField(
                 value = state.customMinutes,
                 onValueChange = onCustomMinutes,
-                label = { Text("Personalizado (min)") },
+                label = { Text("Outro tempo (min)") },
+                shape = RoundedCornerShape(16.dp),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
+        }
+        AnimatedVisibility(visible = taskExpanded) {
             OutlinedTextField(
                 value = state.taskLabel,
                 onValueChange = onTaskLabel,
                 label = { Text("Tarefa opcional") },
+                shape = RoundedCornerShape(16.dp),
+                colors = fieldColors,
                 singleLine = true,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text("Começar foco") }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            Text("Foco hoje: ${state.focusTodaySeconds / 60} min")
+        Button(
+            onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF365D4E), contentColor = Color.White),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
+        ) { Text("Começar foco", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium) }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Hoje: ${state.focusTodaySeconds / 60} min", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color(0xFF657368))
+        Box {
+            TextButton(onClick = { menuExpanded = true }) {
+                Text("Mais opções ···", color = Color(0xFF526C60))
+            }
+            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }, containerColor = Color(0xFFFAF7EF), shape = RoundedCornerShape(20.dp)) {
+                listOf(
+                    "Apps monitorados" to onOpenMonitoredApps,
+                    "Progresso" to onOpenStatistics,
+                    "Coleção" to onOpenCollection,
+                    "Tirar da cabeça" to { onOpenBrainDump(BrainDumpOrigin.HOME) },
+                    "Premium" to onOpenPremium,
+                ).forEach { (label, action) ->
+                    DropdownMenuItem(text = { Text(label) }, onClick = { menuExpanded = false; action() })
+                }
+                if (BuildConfig.DEBUG) {
+                    DropdownMenuItem(text = { Text("Galeria de assets") }, onClick = { menuExpanded = false; onOpenAssetGallery() })
+                }
+            }
         }
-        TextButton(onClick = onOpenMonitoredApps, modifier = Modifier.fillMaxWidth()) { Text("Apps monitorados") }
-        TextButton(onClick = onOpenStatistics, modifier = Modifier.fillMaxWidth()) { Text("Progresso") }
-        TextButton(onClick = onOpenCollection, modifier = Modifier.fillMaxWidth()) { Text("Coleção") }
-        TextButton(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) { Text("Premium") }
-        if (BuildConfig.DEBUG) {
-            TextButton(onClick = onOpenAssetGallery, modifier = Modifier.fillMaxWidth()) { Text("Galeria de assets") }
-        }
-        TextButton(onClick = { onOpenBrainDump(BrainDumpOrigin.HOME) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Tirar da cabeça")
         }
     }
 }

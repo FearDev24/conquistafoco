@@ -14,8 +14,8 @@ class DioramaCameraTest {
         assertEquals(70f, DioramaCamera.centeredOn(120f, 200f, 100f))
     }
 
-    @Test fun `backdrop keeps its native aspect ratio`() {
-        assertEquals(2332.5f, DioramaLayout.worldWidth(400f, 1000f, 1915, 821), .1f)
+    @Test fun `world stays two viewports wide on tall phones`() {
+        assertEquals(800f, DioramaLayout.worldWidth(400f, 1000f, 1915, 821), .1f)
     }
 
     @Test fun `all mascot poses share one pixel scale`() {
