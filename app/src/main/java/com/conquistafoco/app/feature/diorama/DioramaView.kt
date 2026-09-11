@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
@@ -61,7 +62,7 @@ fun DioramaView(
     val skyImage = ImageBitmap.imageResource(requireNotNull(skyAsset.drawableResId))
     val wallImage = ImageBitmap.imageResource(requireNotNull(wallAsset.drawableResId))
     val groundImage = ImageBitmap.imageResource(requireNotNull(groundAsset.drawableResId))
-    val lawnTextureImage = ImageBitmap.imageResource(R.drawable.garden_lawn_texture_v2)
+    val lawnTextureImage = ImageBitmap.imageResource(R.drawable.garden_lawn_texture_v3)
     val timeline = remember(mascotState, focusMode) { CapiAnimation.timeline(mascotState, focusMode) }
     val frame by produceState(initialValue = timeline.first(), timeline) {
         var index = 0
@@ -240,12 +241,24 @@ fun DioramaView(
                 val width = unit * .65f * bedAsset.defaultScale
                 val height = width * image.height / image.width
                 val top = DioramaLayout.topFromCenter(sceneTop + sceneHeight * DioramaLayout.PROP_CENTER_Y, height)
+                val centerX = scene.bedAnchor.x * world - cameraX
+                drawOval(
+                    color = Color(0x241B3A22),
+                    topLeft = Offset(centerX - width * .34f, top + height * .72f),
+                    size = Size(width * .68f, height * .13f),
+                )
                 drawImage(image, dstOffset = IntOffset((scene.bedAnchor.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             pondImage?.let { image ->
                 val width = unit * .65f * pondAsset.defaultScale
                 val height = width * image.height / image.width
                 val top = DioramaLayout.topFromCenter(sceneTop + sceneHeight * DioramaLayout.PROP_CENTER_Y, height)
+                val centerX = scene.pondApproach.x * world - cameraX
+                drawOval(
+                    color = Color(0x201B3A22),
+                    topLeft = Offset(centerX - width * .36f, top + height * .73f),
+                    size = Size(width * .72f, height * .12f),
+                )
                 drawImage(image, dstOffset = IntOffset((scene.pondApproach.x * world - cameraX - width / 2).roundToInt(), top.roundToInt()), dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.None)
             }
             mascotImage?.let { fallbackImage ->
@@ -269,6 +282,13 @@ fun DioramaView(
                 val baselineY = sceneTop + sceneHeight * animatedBaselineRatio
                 val centerX = animatedCapiX * world - cameraX
                 val top = DioramaLayout.topFromBaseline(baselineY, height)
+                if (frame.state == MascotState.IDLE || frame.state == MascotState.WALK) {
+                    drawOval(
+                        color = Color(0x261B3A22),
+                        topLeft = Offset(centerX - width * .27f, baselineY - sceneHeight * .008f),
+                        size = Size(width * .54f, sceneHeight * .016f),
+                    )
+                }
                 withTransform({
                     if (frame.facingLeft) {
                         scale(-1f, 1f, Offset(centerX, top + height / 2f))
